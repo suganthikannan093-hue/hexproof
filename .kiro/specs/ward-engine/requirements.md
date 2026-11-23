@@ -88,6 +88,7 @@ Research basis: `docs/research/kiro-hooks-and-powers.md`. Kiro treats exit code 
 9. THE stderr reason SHALL be a single line without control characters, and SHALL NOT echo the matched secret or canary token value.
 10. THE build SHALL bundle the hook entry, the engine, the normaliser, and the compiled rules into one file `dist/ward-hook.mjs` that runs with `node` and no `node_modules`.
 11. THE hook SHALL make no network calls and SHALL write no files.
+12. THE build script `scripts/build-hook.mjs` SHALL accept optional `--rules <dir>` (rule directory to compile, default `wards/rules`) and `--out <path>` (output file, default `dist/ward-hook.mjs`), SHALL write only to the `--out` path, and SHALL produce byte-identical output to the default build when neither flag is given. This lets the forge build a candidate bundle without overwriting `dist/ward-hook.mjs`.
 
 ### Requirement 5: Rule A1, agent-settings tampering
 

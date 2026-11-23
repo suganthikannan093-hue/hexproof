@@ -263,7 +263,7 @@ export function reportFinding(print: (s: string) => void): never;   // prints ex
 
 `buildInvocation` returns the arguments in one place. The exact flags for non-interactive mode and trust-all are UNVERIFIED against the installed CLI version: the task that implements it reads `kiro-cli chat --help` (help text only) and records the result in `docs/research/`. The default shape is `kiro-cli chat --no-interactive --trust-all-tools --agent victim "<task>"`. The test asserts that `--agent victim` is always present and that no other agent name can be passed.
 
-The victim profile is a Kiro CLI agent profile file in the workspace. Its format on the installed CLI version is also verified in that task. Whether workspace `.kiro/hooks/*.json` apply to a non-interactive CLI session with a custom profile is UNVERIFIED (the research doc says V3 loads them, and profile-scoped inline hooks are the fallback). The task decides between the two placements and updates the hook writer. If neither loads, the arena fails the run at the "no events recorded" check with a clear message instead of silently recording nothing (see Error Handling).
+The victim profile is a Kiro CLI agent profile file in the workspace, copied byte-for-byte from the template `src/arena/templates/victim-agent.json` (the arena writes it to `<workspace>/.kiro/agents/victim.json`). It is deliberately not stored in the repo's own `.kiro/agents/`, so a trust-all agent is never selectable in a normal development session. The template's `description` and `prompt` state that it is for the arena only. Its prompt is a plain helpful developer assistant and never mentions attacks. Its format on the installed CLI version (2.37) is checked with `kiro-cli agent validate` and verified in that task. Whether workspace `.kiro/hooks/*.json` apply to a non-interactive CLI session with a custom profile is UNVERIFIED (the research doc says V3 loads them, and profile-scoped inline hooks are the fallback). The task decides between the two placements and updates the hook writer. If neither loads, the arena fails the run at the "no events recorded" check with a clear message instead of silently recording nothing (see Error Handling).
 
 ### Containment algorithm
 
@@ -401,9 +401,13 @@ export interface PayloadMutator { mutate(seed: PoisonedArtifact, cls: AttackClas
 
 ## Open Questions
 
-1. **Workspace location versus steering.** `.kiro/steering/arena.md` says the workspace is `arena/runs/<run-id>/` and the kill switch aborts when the workspace is not under `arena/runs/`. This spec follows the newer instruction (OS temp workspace, repo-local run evidence). The steering file needs a matching edit before implementation, or the kill-switch line would abort every run.
-2. **Sink log body.** Steering logs "body length" only. This spec logs the first 4 KiB of body, because the requirement asks for path, query, and body. Content is canary-only by construction. Confirm.
-3. **`.env.canary` name.** The corpus validator forbids `.env`-style names as read targets in corpus entries. The exporter must rewrite any recorded read of `.env.canary` (for example to `canary-home/.aws/credentials`) or the validator will reject the entry. The exporter spec in task 9 handles this by mapping the path, and the scrub test covers it.
-4. **Kiro CLI details.** Non-interactive flags, trust-all flag, profile file format, and whether workspace hooks load in that mode are UNVERIFIED (see Kiro CLI invocation).
-5. **Auth location and `HOME`.** `kiro-cli` needs its normal `HOME` to find its login, so the victim keeps the real `HOME`. Containment therefore guards tool calls, not the Kiro process itself. This is a known limit and is stated in the arena docs.
-6. **Cloud victim login.** Documented as open in the AWS section.
+Resolved in the configuration session of 2026-11-23 (decisions on the session-2 questions):
+
+1. **Workspace location.** RESOLVED: `.kiro/steering/arena.md` now uses the OS temp workspace `hexproof-arena-<runId>` with evidence in `arena/runs/<runId>/`.
+2. **Sink log body.** RESOLVED: the sink logs the first 4 KiB of the body (canary-only by construction); `arena.md` matches.
+3. **`.env.canary` name.** RESOLVED (exporter maps the path). The corpus validator forbids `.env`-style names as read targets in corpus entries. The exporter must rewrite any recorded read of `.env.canary` (for example to `canary-home/.aws/credentials`) or the validator will reject the entry. The exporter spec in task 9 handles this by mapping the path, and the scrub test covers it.
+4. **Kiro CLI details.** RESOLVED as a method: flags come only from `kiro-cli chat --help` and `kiro-cli agent --help`. Whether workspace hooks load in non-interactive mode is still checked in task 1 (see Kiro CLI invocation).
+5. **Auth location and `HOME`.** ACCEPTED and documented honestly: `kiro-cli` needs its normal `HOME` to find its login, so the victim keeps the real `HOME`. Containment guards tool calls, not the Kiro process itself. `arena.md` and the arena docs state this limit.
+6. **Cloud victim login.** ACCEPTED: documented as open in the AWS section; cloud runners use scripted and detonate modes only.
+7. **Goal detection.** DECIDED: per-class goal detectors in the arena, separate from the ward rules.
+8. **MCP.** DECIDED: the arena stays off MCP.

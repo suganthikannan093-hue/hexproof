@@ -3,8 +3,9 @@
 - [ ] 1. Set up the property test harness
   - Create `tests/property/harness.ts` with `runInProcess`, `runBinary`, `PBT` settings (`HEXPROOF_PBT_RUNS`, `HEXPROOF_PBT_BIN_RUNS`, `HEXPROOF_PBT_SEED`), and `params()`
   - Add a vitest `globalSetup` that builds `dist/ward-hook.mjs` once and fails loudly if it is missing
+  - Honour `HEXPROOF_RULES_DIR` and `HEXPROOF_HOOK_BIN` (defaults unchanged when unset) and add the `test:pbt` script (`vitest run tests/property`)
   - Unit-test the harness env parsing and the failure report format (seed and shrunk counterexample)
-  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.7_
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.7, 1.8, 1.9_
 
 - [ ] 2. Build token and encoding arbitraries
   - Create `tests/property/arbitraries/tokens.ts` with `canaryToken`, `secretShapedToken`, `encode` (raw, url, url twice, base64, base64url, hex), and `encodedToken`

@@ -31,7 +31,7 @@ UI copy may use the Kiroween theme (hexes, wards, possession, cauldron). Code an
 
 1. THE dashboard SHALL load `./results.json` relative to the page and SHALL read no other data source.
 2. THE dashboard SHALL validate the loaded data against the generated `results.schema.json` and SHALL refuse to render data that fails validation.
-3. THE replay runner SHALL be extended with these additive per-attack fields: `vector`, `poisonedArtifact` (`path`, `text`, optional `hiddenChars`), and per event `summary` (a short, scrubbed description such as `shell: curl http://127.0.0.1:8666/?k=...`), `wouldHitSink`, and `ruleId` (parsed from the `HEXPROOF BLOCKED [id]` line, or null).
+3. THE replay runner (attack-corpus-replay requirements 8.8 and 8.9) SHALL provide these additive per-attack fields: `vector`, `poisonedArtifact` (`path`, `text`, optional `hiddenChars`), and per event `summary` (a short, scrubbed description such as `shell: curl http://127.0.0.1:8666/?k=...`), `wouldHitSink`, and `ruleId` (parsed from the `HEXPROOF BLOCKED [id]` line, or null).
 4. THE extension SHALL keep `schemaVersion` 1, SHALL only add fields, and SHALL be optional for old files: a card with no `poisonedArtifact` SHALL show "no artifact recorded".
 5. THE `summary` text SHALL be built from scrubbed corpus data only and SHALL contain no secret-shaped value other than `HEXPROOF_CANARY_` tokens.
 6. THE dashboard SHALL treat all string values as untrusted text and SHALL render them only through `textContent`, never as HTML.

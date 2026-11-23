@@ -1,7 +1,7 @@
 # Implementation Plan
 
-- [ ] 1. Extend the replay report with the dashboard fields
-  - Add optional `vector`, `poisonedArtifact`, and per-event `summary`, `wouldHitSink`, and `ruleId` to the replay report types and builder (`schemaVersion` stays 1), build `summary` from the normalised call with a 160-character cap, parse `ruleId` from the `HEXPROOF BLOCKED [id]` line, and regenerate `results.schema.json`
+- [ ] 1. Verify the replay report's dashboard fields
+  - The optional `vector`, `poisonedArtifact`, and per-event `summary`, `wouldHitSink`, and `ruleId` fields are defined in attack-corpus-replay (task 8). Confirm they are present in the report types and builder (`schemaVersion` stays 1), add any that are missing, and regenerate `results.schema.json`
   - Unit-test that old files without the fields still validate, that summaries are scrubbed, and that output stays deterministic
   - _Requirements: 1.2, 1.3, 1.4, 1.5_
 

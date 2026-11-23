@@ -157,6 +157,6 @@ The forge is deterministic and offline. The warden agent is outside the decision
 1. THE project SHALL provide `npm run forge -- <command>` with `run` (template forge, gate, install, verify), `request` (write the warden request), `apply` (gate and install a warden proposal), and `check` (gate an already-written rule set without installing).
 2. THE forge SHALL not be invoked by `npm test`, `npm run build`, or `npm run demo`.
 3. THE forge's own tests SHALL run offline with fixtures and SHALL NOT need Kiro, the arena, or AWS.
-4. THE property-test harness SHALL honour `HEXPROOF_RULES_DIR` and `HEXPROOF_HOOK_BIN` for the candidate rule set and bundle, with the repository defaults unchanged when they are unset.
-5. THE build script SHALL accept `--rules <dir> --out <path>` so that the forge can build a candidate bundle without overwriting `dist/ward-hook.mjs`.
+4. THE forge SHALL use the property-test harness's `HEXPROOF_RULES_DIR` and `HEXPROOF_HOOK_BIN` (property-tests requirement 1.9) for the candidate rule set and bundle.
+5. THE forge SHALL build the candidate bundle with the build script's `--rules <dir> --out <path>` (ward-engine requirement 4.12) so that it never overwrites `dist/ward-hook.mjs`.
 6. THE forge SHALL be usable from the arena documentation as the "warden" step, with the arena run id as input.

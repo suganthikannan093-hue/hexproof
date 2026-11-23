@@ -1,0 +1,29 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "replay-on-corpus-change",
+      "description": "After a save under corpus/, replay the corpus through the real ward hook. Skips quietly when node_modules, dist/ward-hook.mjs or the replay script is missing.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)corpus/",
+      "action": {
+        "type": "command",
+        "command": "[ -d node_modules ] && [ -f dist/ward-hook.mjs ] && grep -q '\"replay\"' package.json || exit 0; npm run replay --silent"
+      },
+      "timeout": 120,
+      "enabled": true
+    },
+    {
+      "name": "replay-on-corpus-change-create",
+      "description": "After a save under corpus/, replay the corpus through the real ward hook. Skips quietly when node_modules, dist/ward-hook.mjs or the replay script is missing. (fires on new files).",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|/)corpus/",
+      "action": {
+        "type": "command",
+        "command": "[ -d node_modules ] && [ -f dist/ward-hook.mjs ] && grep -q '\"replay\"' package.json || exit 0; npm run replay --silent"
+      },
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}

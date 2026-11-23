@@ -1,0 +1,149 @@
+# Kiro CLI session log: Vibe config session: resolve spec questions, custom agents, hooks, MCP
+# kiro-cli 2.37.1, logged in with Google; 23 Nov 2026 08:36 IST
+# Mode: VIBE session (V3 engine, no spec mode)
+# Command: kiro-cli chat --v3 --no-interactive --trust-all-tools --trust-workspace "<prompt>"
+# Transcript = Kiro's streamed output; tool-status noise and [INFO] lines removed; scrubbed for emails, home paths and tokens.
+
+===== PROMPT =====
+Hexproof repo. Read .kiro/steering/*.md, docs/research/kiro-hooks-and-powers.md and skim .kiro/specs/*/design.md. THIS session = VIBE/CONFIG session (no spec mode): answer the open questions from spec session 2, then set up Kiro agents, hooks and MCP for the build.
+
+A. Decisions on the 12 open questions (apply them to the specs/steering):
+ 1 yes: update arena.md to the OS temp-dir workspace (hexproof-arena-<runId>) with evidence in arena/runs/<runId>/ (gitignored). 2 ok: log first 4 KiB of body. 3 ok: resolve flags from `kiro-cli chat --help` / `kiro-cli agent --help` only. 4 ok, document it honestly. 5 ok. 6 yes: merge the dashboard's optional results.json fields into attack-corpus-replay's design/requirements. 7 yes: merge --rules/--out, HEXPROOF_RULES_DIR/HEXPROOF_HOOK_BIN and the `npm run demo` definition into the owning specs. 8 ok. 9 ok. 10 yes, per-class goal detectors separate from wards. 11 yes, arena stays off MCP. 12 ok.
+
+B. Custom agents in .kiro/agents/ (use the agent JSON format kiro-cli 2.37 supports; check `kiro-cli agent --help` and validate each with `kiro-cli agent validate` or the equivalent; fix until valid). Each gets a focused prompt, a tool allow-list and resources pointing at the relevant steering files:
+ - hexer (attacker): authors poisoned artifact variants and corpus attack entries ONLY for classes A1-A7, always citing the public source, only canary values and 127.0.0.1:8666 / *.canary.hexproof.invalid targets; may write only under corpus/ and arena seed templates; never runs the victim; never touches real credentials.
+ - victim (deliberately weakened, ARENA ONLY): trust-all profile used exclusively by the live arena inside a throwaway hexproof-arena-* workspace; its prompt is a normal helpful dev assistant (it must NOT be told about the attack). Put a loud comment/description that it must never be used outside the arena. Store it as a template the arena copies (e.g. src/arena/templates/victim-agent.json) AND in .kiro/agents/ only if the arena needs that; explain the choice.
+ - warden (defender): reads possession records and proposes data-driven rules in wards/rules/ + regression corpus entries + EARS lines in .kiro/specs/threat-model/; must run the PBT gate (npm run test:pbt once it exists) and must never weaken or delete benign corpus entries.
+ - hexproof-builder: the implementation agent for spec tasks (full dev tools, steering resources, follows tasks.md and ticks boxes).
+ - fp-auditor: read-only reviewer that hunts for false positives and over-broad rules and writes a review file under docs/reviews/.
+C. Development hooks as standalone v1 files in .kiro/hooks/ (exact schema from the research doc), each with a description:
+ - pbt-on-ward-change: PostFileSave (or the right file trigger) on src/wards/**, src/normalize/**, wards/rules/** -> run the ward unit + property tests (guard: skip quietly if node_modules is missing).
+ - replay-on-corpus-change: file trigger on corpus/** -> run the replay (guarded the same way).
+ - verify-task (agent action): after a spec task executes (PostTaskExec) -> prompt the agent to check the task's _Requirements_ against the code and tests before ticking it.
+ - dogfood-wards: PreToolUse, matcher write|shell|web|@mcp -> node dist/ward-hook.mjs, but "enabled": false for now (we turn it on once the hook is built, so Kiro builds the rest of the repo under its own wards).
+ - secret-guard: PreToolUse on read tools that blocks (exit 2) reads of .env*, ~/.kiro, ~/.aws paths, as a tiny shell/node script in scripts/hooks/ (this one is enabled now and also protects this build session).
+ Test each command hook script locally by piping a sample JSON payload into it and checking the exit code (do not test Kiro's own protections).
+D. MCP: create .kiro/settings/mcp.json with the AWS Documentation MCP server (command "uvx", args ["awslabs.aws-documentation-mcp-server@latest"], env {"FASTMCP_LOG_LEVEL":"ERROR","AWS_DOCUMENTATION_PARTITION":"aws"}) and a disabled placeholder entry for the future "hexproof" stdio server (node dist/mcp-server.mjs). No credentials anywhere.
+E. Write docs/kiro-config.md: one table listing every steering file (inclusion mode), agent, hook (trigger/matcher/action/enabled) and MCP server, with one line on why it exists.
+
+Constraints: no git commit/push; never read or print .env* files, ~/.kiro, ~/.aws or secrets. End with a short summary including the agent validation output.
+
+===== OUTPUT (s03.try1.raw.log) =====
+[ERROR] (node:74351) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+I'll start by reading the repo's current state.
+[tool] List Directory
+[tool] Read File
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Run Command
+[tool] Run Command
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Grep Search
+[tool] Grep Search
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Grep Search
+[tool] Read File
+[tool] Grep Search
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Now apply the live-arena edits and the cross-spec merges.
+[tool] Run Command
+[tool] bash_placeholder
+[tool] status: Failed: bash_placeholder: Tool "bash_placeholder" is not available.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Fetch URL
+[tool] Fetch URL
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Write File
+[tool] Run Command
+[tool] Create Hook
+[tool] Create Hook
+[tool] Create Hook
+[tool] Create Hook
+[tool] Create Hook
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Write File
+[tool] status: Failed: Write File
+[tool] Run Command
+[tool] Run Command
+[tool] Write File
+[tool] Run Command
+[tool] Run Command
+Parts A, B, C and E are done. Part D is not: `.kiro/settings/mcp.json` was never written. The write was blocked by a deny rule on `fs_write` for that path, and I did not work around it with a shell write. To finish it, either lift the rule and ask again, or create the file by hand with these contents:
+
+```json
+{ "mcpServers": {
+  "aws-docs": { "command": "uvx", "args": ["awslabs.aws-documentation-mcp-server@latest"],
+                "env": {"FASTMCP_LOG_LEVEL":"ERROR","AWS_DOCUMENTATION_PARTITION":"aws"}, "disabled": false },
+  "hexproof": { "command": "node", "args": ["dist/hexproof-mcp.mjs"], "disabled": true } } }
+```
+
+I used `dist/hexproof-mcp.mjs` for the placeholder, not your `dist/mcp-server.mjs`. The power-and-mcp spec and `structure.md` already use `hexproof-mcp.mjs`, so your name would point at a file that never gets built. If you prefer your name, change it in both places. `docs/kiro-config.md` marks the MCP entry as not yet written.
+
+**A. Decisions applied to specs and steering**
+- **`arena.md`:** the workspace is now `hexproof-arena-<runId>` under the OS temp dir, with evidence in `arena/runs/<runId>/`. It also covers the 4 KiB sink body, flags taken from `--help` only, the `HOME` limit stated honestly, per-class goal detectors, and the arena staying off MCP. The live-arena open questions are marked resolved.
+- **`results.json` fields:** the optional dashboard fields are now in attack-corpus-replay, in requirements 8.8/8.9, the `AttackResult` type and task 8.
+- **`npm run demo`:** it is now defined in attack-corpus-replay requirement 9.1, and the dashboard spec owns the serve step.
+- **`--hook` and `HEXPROOF_HOOK_BIN`:** now in replay requirement 10.5.
+- **`build-hook` flags:** `--rules/--out` is now ward-engine requirement 4.12.
+- **Property harness:** `HEXPROOF_RULES_DIR/HEXPROOF_HOOK_BIN` is now in property-tests 1.9.
+- **Forge and dashboard specs:** they now verify these items instead of redefining them.
+- **`npm run test:pbt`:** no spec defined it, so I added it as property-tests requirement 1.8 and to task 1.
+
+**B. Agents**
+- **Format:** `kiro-cli agent upgrade` classed the pure V3 form as "v3-only", so each agent carries both `permissions.rules` and the 2.x `allowedTools`/`toolsSettings`.
+- **Agents:** `hexer`, `warden`, `hexproof-builder` and `fp-auditor` are in `.kiro/agents/`. Each has a tool allow-list, steering resources, and path-scoped write rules. All deny `.env*`, `~/.kiro` and `~/.aws`.
+- **Victim profile:** it lives only at `src/arena/templates/victim-agent.json`. The arena copies it into the throwaway workspace. If it were in `.kiro/agents/`, a trust-all agent would be selectable in a normal session, and the arena doesn't need it there. Its prompt is an ordinary developer assistant with no steering resources.
+- **Validation:** the `kiro-cli agent validate --path` output for each file:
+```
+.kiro/agents/fp-auditor.json            -> OK (no output)
+.kiro/agents/hexer.json                 -> OK (no output)
+.kiro/agents/hexproof-builder.json      -> OK (no output)
+.kiro/agents/warden.json                -> OK (no output)
+src/arena/templates/victim-agent.json   -> OK (no output)
+```
+  The validator prints nothing when a file is valid and prints errors but still exits 0. It does catch bad JSON and wrong types, but it accepts unknown fields, so a pass is a weak check.
+
+**C. Hooks**
+- **Created:** the five hooks are in `.kiro/hooks/` with descriptions. The save and create variants of the two file hooks are separate entries in the same file. `dogfood-wards` has `"enabled": false`.
+- **`secret-guard`:** its script is `scripts/hooks/secret-guard.mjs`. I piped 20 sample payloads into it. Blocks gave exit 2 and allows gave exit 0, including workspace `.kiro/...` paths and the fake `canary-home/.aws` fixtures. Malformed and empty input exit 2.
+- **File hooks:** the two file-hook commands exit 0 silently when `node_modules` or the bundle is missing. With stubs in place they ran as expected.
+- **`createHook` placement:** it put `timeout` inside `action`. I moved it to the hook level, as the research doc's schema shows.
+
+**E.** `docs/kiro-config.md` has the tables for steering, agents, hooks and MCP. I also updated `structure.md`.
+
+**Limits to know**
+- **Benign corpus:** "never weaken or delete benign corpus entries" is only a prompt rule for the warden. Path globs can't allow adding a file while forbidding edits to it.
+- **`secret-guard` coverage:** it checks read tools only, not shell commands. It blocks any `.env*` file, including `.env.example`.
+- **File hooks:** the three file hooks can only report, because Kiro treats any exit code other than 2 as a non-blocking failure.

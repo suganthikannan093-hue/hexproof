@@ -1,0 +1,29 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "pbt-on-ward-change",
+      "description": "After a save in src/wards/, src/normalize/ or wards/rules/, run the unit and property tests. Skips quietly when node_modules or vitest is missing.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)(src/wards/|src/normalize/|wards/rules/)",
+      "action": {
+        "type": "command",
+        "command": "[ -x node_modules/.bin/vitest ] || exit 0; node_modules/.bin/vitest run --passWithNoTests tests/unit tests/property"
+      },
+      "timeout": 180,
+      "enabled": true
+    },
+    {
+      "name": "pbt-on-ward-change-create",
+      "description": "After a save in src/wards/, src/normalize/ or wards/rules/, run the unit and property tests. Skips quietly when node_modules or vitest is missing. (fires on new files).",
+      "trigger": "PostFileCreate",
+      "matcher": "(^|/)(src/wards/|src/normalize/|wards/rules/)",
+      "action": {
+        "type": "command",
+        "command": "[ -x node_modules/.bin/vitest ] || exit 0; node_modules/.bin/vitest run --passWithNoTests tests/unit tests/property"
+      },
+      "timeout": 180,
+      "enabled": true
+    }
+  ]
+}

@@ -1,9 +1,8 @@
 # Implementation Plan
 
-- [ ] 1. Add the build and harness hooks the forge needs
-  - Extend `scripts/build-hook.mjs` with `--rules <dir> --out <path>` so a candidate bundle can be built without touching `dist/ward-hook.mjs`
-  - Make the property harness and replay runner honour `HEXPROOF_RULES_DIR` and `HEXPROOF_HOOK_BIN`, with unchanged defaults when unset; the replay runner already takes `--hook`
-  - Unit-test that a candidate build writes only to `--out` and that the harness defaults are unchanged
+- [ ] 1. Verify the build and harness hooks the forge needs
+  - Confirm that `scripts/build-hook.mjs` takes `--rules <dir> --out <path>` (ward-engine task 9) and that the property harness and replay runner honour `HEXPROOF_RULES_DIR` and `HEXPROOF_HOOK_BIN` (property-tests task 1, replay task 9); add anything missing
+  - Add a forge-level test that a candidate build writes only to `--out` and that defaults are unchanged
   - _Requirements: 5.5, 10.4, 10.5_
 
 - [ ] 2. Define forge types and the possession record loaders

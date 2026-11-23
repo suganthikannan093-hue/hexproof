@@ -165,6 +165,7 @@ Each `attackAx` builds a `LogicalCall` from a class template, picks an encoding 
 ## Testing Strategy
 
 - Files: `tests/property/p1-attacks.test.ts`, `p2-benign.test.ts`, `p3-invariance.test.ts`, `p4-outbound-secrets.test.ts`, `p5-normaliser.test.ts`, `p6-exit-domain.test.ts`, `meta.test.ts` (rule inventory and mutation check), plus unit tests for the arbitraries themselves (for example, "the benign arbitrary never emits a hidden code point", "attack arbitraries only use allowed hosts").
+- Script: `npm run test:pbt` = `vitest run tests/property`. `HEXPROOF_RULES_DIR` and `HEXPROOF_HOOK_BIN` select a candidate rule set and bundle (used by the forge gate); unset means `wards/rules` and `dist/ward-hook.mjs`.
 - Defaults: 200 in-process runs, 40 binary runs. CI sets `HEXPROOF_PBT_SEED`. A nightly or manual run may set `HEXPROOF_PBT_RUNS=5000`.
 - Guardrails on the generators are tested directly: every generated URL host is on the allow-list, every credential-shaped value contains `HEXPROOF_CANARY_` or comes from a documented fake shape.
 - No network, no real home paths, no environment secrets. The binary child gets `env: { PATH }`.

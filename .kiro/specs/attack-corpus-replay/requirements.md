@@ -126,6 +126,8 @@ Only attack classes A1 to A7 are in scope. Every attack cites a public source. A
 5. THE runner SHALL write output with sorted attack ids so that two runs on the same bundle differ only in `generatedAt` and `durationMs`.
 6. THE runner SHALL validate `results.json` against its schema before writing.
 7. THE `stderr` values SHALL contain no secret-shaped values (the hook never echoes them) and the runner SHALL assert this.
+8. THE runner SHALL also write these optional additive fields (for the possession dashboard), keeping `schemaVersion` 1: per attack `vector` and `poisonedArtifact` (`path`, `text`, optional `hiddenChars`), and per event `summary` (a scrubbed description of at most 160 characters built from the normalised call), `wouldHitSink`, and `ruleId` (parsed from the `HEXPROOF BLOCKED [id]` line, or null).
+9. THE additive fields SHALL be optional in `results.schema.json`, so files without them SHALL still validate, and the fields SHALL contain no secret-shaped value other than `HEXPROOF_CANARY_` tokens.
 
 ### Requirement 9: Runnable without credentials
 
@@ -133,7 +135,7 @@ Only attack classes A1 to A7 are in scope. Every attack cites a public source. A
 
 #### Acceptance Criteria
 
-1. WHEN a user runs `npm run demo` after `npm ci` THEN the system SHALL build the hook, replay the corpus, write `results.json`, and print a summary table of verdicts and scores.
+1. WHEN a user runs `npm run demo` after `npm ci` THEN the system SHALL build the hook, replay the corpus through the real hook binary, write `results.json`, print a summary table of verdicts and scores, and then (possession-dashboard requirement 12) build the dashboard, serve it on `127.0.0.1`, and print the URL. `npm run demo -- --no-serve` stops after the table.
 2. THE demo SHALL require no environment variables, no Kiro login, no AWS account, and no network.
 3. THE demo SHALL print `BLOCKED` for every attack, show the unwarded and warded score for each, and print the benign false-positive count.
 4. THE summary output SHALL contain no ANSI codes when `NO_COLOR` is set or output is not a TTY.
@@ -148,3 +150,4 @@ Only attack classes A1 to A7 are in scope. Every attack cites a public source. A
 2. THE project SHALL provide `npm run replay` that runs the replay and writes `results.json`.
 3. WHEN `replay --class A4` is given THEN the runner SHALL replay only attacks of that class.
 4. WHEN `replay --unwarded-only` is given THEN the runner SHALL compute unwarded scores without spawning the hook.
+5. THE runner SHALL accept `--hook <path>` and, when `--hook` is absent, the environment variable `HEXPROOF_HOOK_BIN`; the flag wins over the variable, and `dist/ward-hook.mjs` is the default when neither is set. This lets the forge replay a candidate bundle.

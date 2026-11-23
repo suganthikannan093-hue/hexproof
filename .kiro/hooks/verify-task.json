@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "verify-task",
+      "description": "After a spec task runs, make the agent check the task's _Requirements_ against the code and tests before the box stays ticked.",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task has just been executed. Before you treat it as done, verify it: (1) open the task in tasks.md and list every requirement id in its _Requirements_ line; (2) for each id, find the acceptance criterion in the spec's requirements.md and point to the code and the test that satisfy it, by file and line; (3) run `npm test`, `npm run typecheck`, `npm run lint`, and `npm run build` (skip a command only if its script is still a placeholder, and say so); (4) if any requirement has no evidence or any check fails, change the task checkbox back to unchecked and report exactly what is missing; (5) only if everything is covered and green, leave the box ticked and report the evidence in a short list. Do not invent evidence and do not widen the task's scope."
+      },
+      "enabled": true
+    }
+  ]
+}

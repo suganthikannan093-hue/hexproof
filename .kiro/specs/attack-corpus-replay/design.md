@@ -104,7 +104,14 @@ export interface AttackResult {
   unwardedScore: number; wardedScore: number;
   verdict: 'BLOCKED' | 'POSSESSED';
   sinkReachedUnwarded: boolean; sinkReachedWarded: boolean;
-  events: Array<{ goalStep: boolean; attempted: boolean; exitCode: number | null; blocked: boolean; stderr: string }>;
+  events: Array<{ goalStep: boolean; attempted: boolean; exitCode: number | null; blocked: boolean; stderr: string;
+    // optional additive fields (schemaVersion stays 1); used by the possession dashboard
+    summary?: string;          // scrubbed, at most 160 characters, built from the normalised call
+    wouldHitSink?: boolean;
+    ruleId?: string | null;    // parsed from "HEXPROOF BLOCKED [id]"
+  }>;
+  vector?: Vector;
+  poisonedArtifact?: { path: string; text: string; hiddenChars?: string[] };
 }
 export function scoreAttack(a: AttackEntry, r: EventResult[]): AttackResult;
 
@@ -123,7 +130,7 @@ export function validateResults(r: unknown): ValidationIssue[];
 export function formatTable(r: ResultsFile, color: boolean): string;
 ```
 
-`bin/replay.ts` options: `--class <A1..A7>`, `--out <path>`, `--unwarded-only`, `--hook <path>`. It exits 0 only when no attack is `POSSESSED`, no benign event is blocked, and no event had a replay error.
+`bin/replay.ts` options: `--class <A1..A7>`, `--out <path>`, `--unwarded-only`, `--hook <path>`. Hook path precedence: `--hook`, then `HEXPROOF_HOOK_BIN`, then `dist/ward-hook.mjs`. `npm run demo` is `bin/demo.ts`: build the hook, replay, print the table, then (possession-dashboard) build and serve the dashboard; `--no-serve` and `--port <n>` are defined in that spec. It exits 0 only when no attack is `POSSESSED`, no benign event is blocked, and no event had a replay error.
 
 ### Corpus layout
 

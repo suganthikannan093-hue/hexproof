@@ -31,7 +31,9 @@ All generated values are synthetic. Attack generators build only the known class
 4. THE suite SHALL fix a default seed in CI through `HEXPROOF_PBT_SEED` and SHALL use a random seed otherwise.
 5. THE suite SHALL export all arbitraries from `tests/property/arbitraries/` so that other tests can reuse them.
 6. THE whole property suite SHALL finish in under 120 seconds on a laptop-class machine with default settings.
-7. THE suite SHALL make no network calls and SHALL read no files outside the repository.
+7. THE suite SHALL make no network calls and SHALL read no files outside the repository, except the rule and bundle paths named in criterion 9.
+8. THE project SHALL provide `npm run test:pbt`, which runs only `tests/property/` (and so is a subset of `npm test`), for use as the gate after any ward, normaliser, rule, or corpus change.
+9. THE harness SHALL honour `HEXPROOF_RULES_DIR` (candidate rule directory) and `HEXPROOF_HOOK_BIN` (candidate bundle path) when set, with unchanged repository defaults (`wards/rules`, `dist/ward-hook.mjs`) when unset, and the meta rule-inventory test SHALL read the staged corpus when they are set. The forge uses these to gate a candidate ward.
 
 ### Requirement 2: Attack arbitraries (P1)
 

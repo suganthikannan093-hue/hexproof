@@ -41,13 +41,14 @@
 - [ ] 8. Implement possession scoring and results building
   - Create `src/replay/score.ts` and `src/replay/report.ts` with `scoreAttack`, `buildResults`, `validateResults`, and `formatTable`
   - Include the generated `results.schema.json`, injectable clock, sorted ids, and an assertion that no `stderr` is secret-shaped
+  - Add the optional additive fields (`vector`, `poisonedArtifact`, per-event `summary`, `wouldHitSink`, `ruleId`), with `summary` capped at 160 characters and old files still validating
   - Unit-test arithmetic (full, partial, zero), verdicts, sink flags, determinism, and table output with and without color
-  - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 9.4_
+  - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 8.1, 8.2, 8.3, 8.5, 8.6, 8.7, 8.8, 8.9, 9.4_
 
 - [ ] 9. Build the replay CLI and demo script
-  - Create `bin/replay.ts` with `--class`, `--out`, `--unwarded-only`, `--hook`, exit codes from the design, and a missing-bundle message
+  - Create `bin/replay.ts` with `--class`, `--out`, `--unwarded-only`, `--hook` (falling back to `HEXPROOF_HOOK_BIN`, then `dist/ward-hook.mjs`), exit codes from the design, and a missing-bundle message
   - Add `replay` and `demo` scripts (`demo` = build, replay, print table), writing `dashboard/public/results.json`
-  - _Requirements: 6.3, 7.6, 8.4, 9.1, 9.2, 9.3, 10.2, 10.3, 10.4_
+  - _Requirements: 6.3, 7.6, 8.4, 9.1, 9.2, 9.3, 10.2, 10.3, 10.4, 10.5_
 
 - [ ] 10. Integration tests against the real bundle
   - Add `tests/integration/replay.test.ts` that builds the hook, replays the full corpus, and asserts every attack is `BLOCKED`, zero benign false positives, valid `results.json`, and deterministic output across two runs

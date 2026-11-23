@@ -232,12 +232,11 @@ Sentences come from per-class clause tables so the output is deterministic. Ward
 
 ### Warden agent hook point
 
-`forge request` writes `forge-request.json`. The operator runs the Kiro custom agent `warden` (documented in `docs/architecture/warden-agent.md`; agent profile format verified at implementation time against current Kiro docs). The agent reads the request and writes a proposal file. It has no tools beyond reading the request and writing that file. `forge apply` parses the proposal, forces `origin: "warden"`, validates the rule with the same loader, and runs the same gate. Fields other than `rule` and `action` are ignored. The `notes` text is stored in the report only after control characters are stripped and the length is capped at 500 characters.
+`forge request` writes `forge-request.json`. The operator runs the Kiro custom agent `warden` (documented in `docs/architecture/warden-agent.md`; agent profile format verified at implementation time against current Kiro docs). The agent reads the request and writes a proposal file. The development agent `.kiro/agents/warden.json` is a broader, repo-scoped helper that can also edit `wards/rules/`, the corpus, and the threat-model spec and run the property gate. The forge does not rely on that: `forge apply` treats any proposal as untrusted data and re-runs the full gate, and a warden run for `forge request` should use only the request and proposal files. `forge apply` parses the proposal, forces `origin: "warden"`, validates the rule with the same loader, and runs the same gate. Fields other than `rule` and `action` are ignored. The `notes` text is stored in the report only after control characters are stripped and the length is capped at 500 characters.
 
 ### Cross-spec changes this spec requires
 
-- `scripts/build-hook.mjs` (ward-engine task 9) takes `--rules <dir> --out <path>`.
-- The property harness (property-tests task 1) honours `HEXPROOF_RULES_DIR` and `HEXPROOF_HOOK_BIN`, and the meta rule-inventory test reads the staged corpus when set.
+- These are now owned by the earlier specs (merged 2026-11-23): `scripts/build-hook.mjs` takes `--rules <dir> --out <path>` (ward-engine requirement 4.12, task 9); the property harness honours `HEXPROOF_RULES_DIR` and `HEXPROOF_HOOK_BIN` and provides `npm run test:pbt` (property-tests requirements 1.8 and 1.9, task 1); the replay runner honours `--hook` and `HEXPROOF_HOOK_BIN` (attack-corpus-replay requirement 10.5).
 - The `threat-model` spec is created on first forge run if absent. Its heading is `# Requirements Document` with an Introduction and Glossary stub, followed by appended requirements.
 
 ## Data Models

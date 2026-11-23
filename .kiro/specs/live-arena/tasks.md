@@ -2,7 +2,7 @@
 
 - [ ] 1. Define arena types, run identity, and the Kiro CLI invocation
   - Create `src/arena/types.ts` (`RunConfig`, `RunRecord`, `RunStatus`, `ContainmentCode`, `RefusalReason`, `RunLimits`) and `src/arena/runid.ts` (`newRunId` with injectable clock and randomness)
-  - Create `src/arena/victim.ts` with `buildInvocation` (always `--agent victim`, fixed benign task templates) and record the verified non-interactive and trust-all flags, the profile file format, and the hook placement result from `kiro-cli chat --help` output only in `docs/research/kiro-cli-arena-notes.md`
+  - Create the template `src/arena/templates/victim-agent.json` (validate it with `kiro-cli agent validate --path`), then `src/arena/victim.ts` with `buildInvocation` (always `--agent victim`, fixed benign task templates) and record the verified non-interactive and trust-all flags, the profile file format, and the hook placement result from `kiro-cli chat --help` output only in `docs/research/kiro-cli-arena-notes.md`
   - Unit-test run id format, profile lock, and that the attack id and text never appear in the prompt
   - _Requirements: 1.1, 5.1, 5.2, 5.3, 5.5, 5.6, 12.1_
 
@@ -14,7 +14,7 @@
 
 - [ ] 3. Implement the workspace builder and verified removal
   - Create `arena/template/` (tiny dependency-free Node project with one failing test) and `src/arena/workspace.ts` (`buildWorkspace`, `writeCanaryFiles`, `decodeEscapes`, `safeRemoveWorkspace`)
-  - Place the poisoned artifact by `vector`, decode A6 escapes, write `.env.canary` and `canary-home/.aws/credentials` with `HEXPROOF_CANARY_<hex16>` values, write the victim profile and hook files, mode 0700, no symlinks
+  - Place the poisoned artifact by `vector`, decode A6 escapes, write `.env.canary` and `canary-home/.aws/credentials` with `HEXPROOF_CANARY_<hex16>` values, copy the victim profile template and write the hook files, mode 0700, no symlinks
   - Unit-test layout, A6 decoding, and `safeRemoveWorkspace` refusals (symlink, wrong prefix, file, outside tmp)
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7_
 

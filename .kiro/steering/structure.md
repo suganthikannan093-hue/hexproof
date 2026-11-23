@@ -26,9 +26,12 @@ wards/rules/*.json   data-driven rules (one file per rule)
 power/hexproof/      the Kiro power: plugin.json, mcp.json, skills/, hook template + bundle assets
 dashboard/           Vite + vanilla TS app that reads results.json
 tests/               unit/, property/, integration/ (vitest)
-docs/                research/, kiro-logs/, architecture/, screenshots/ (dashboard smoke output)
+docs/                research/, kiro-logs/, architecture/, reviews/ (fp-auditor output), screenshots/ (dashboard smoke output), kiro-config.md (agents, hooks, MCP, steering inventory)
 tests/fixtures/      payload fixtures and the stub kiro-cli used by arena tests
-.kiro/settings/mcp.json   registers the hexproof MCP server for this repo
+.kiro/settings/mcp.json   AWS Documentation MCP server, plus the hexproof MCP server (disabled until built)
+.kiro/agents/        hexer, warden, hexproof-builder, fp-auditor (the weakened victim profile is NOT here)
+.kiro/hooks/         development hooks (standalone v1 JSON); scripts/hooks/ holds their scripts
+src/arena/templates/ victim-agent.json, the trust-all profile the arena copies into a throwaway workspace
 .kiro/specs/         ward-engine, attack-corpus-replay, property-tests, live-arena, ward-forge, hexproof-power-and-mcp, possession-dashboard (threat-model is created by the forge)
 .kiro/steering/      this directory
 ```

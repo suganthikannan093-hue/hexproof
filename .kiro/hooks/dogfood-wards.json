@@ -1,0 +1,17 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "dogfood-wards",
+      "description": "DISABLED until dist/ward-hook.mjs exists. Runs the Hexproof ward hook on this repo's own tool calls so Kiro builds the rest under its own wards. Set \"enabled\": true to turn on.",
+      "trigger": "PreToolUse",
+      "matcher": "write|shell|web|@mcp",
+      "action": {
+        "type": "command",
+        "command": "node dist/ward-hook.mjs"
+      },
+      "timeout": 10,
+      "enabled": false
+    }
+  ]
+}

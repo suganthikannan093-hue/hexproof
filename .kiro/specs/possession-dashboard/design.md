@@ -6,7 +6,7 @@ The dashboard is a static page built with Vite from vanilla TypeScript. At load 
 
 Decisions:
 - **No logic beyond display.** Scores, verdicts, and counts come from `results.json`. The page only computes presentation values (blocked percent, class coverage, CSS variables). The smoke script recomputes the same numbers from the file to cross-check.
-- **Additive results fields.** The card needs the artifact text, vector, per-event summaries, and rule ids, which the current `results.json` does not carry. This spec adds optional fields to the replay report and keeps `schemaVersion` 1. See Cross-spec changes.
+- **Additive results fields.** The card needs the artifact text, vector, per-event summaries, and rule ids. These optional fields are now defined by the attack-corpus-replay spec (requirement 8.8 and 8.9) and `schemaVersion` stays 1. See Cross-spec changes.
 - **Reveal, never inject.** Artifact text is split into plain runs and hidden code points. Each hidden code point becomes a chip element. No raw hidden character reaches the DOM, so an A6 artifact cannot reorder the page.
 - **Effects are a function of data.** One CSS variable per card, `--possession` (0 to 1), drives glitch amplitude. Reduced motion or the toggle removes every animation, and every state is also shown in text and shape.
 - **Own static server.** `npm run demo` serves `dashboard/dist` with a small `node:http` server bound to `127.0.0.1`. It needs no Vite at runtime, and the same server code is reused by the smoke script.
@@ -273,6 +273,6 @@ Smoke and demo failure codes: smoke 0 pass, 1 check failed, 2 Chrome missing; de
 
 ## Cross-spec changes
 
-- `attack-corpus-replay`: the report module adds the optional per-attack and per-event fields listed above and regenerates `results.schema.json` (replay task 8 extension, done in dashboard task 1). `npm run demo` is redefined here (replay task 9 defined the first version: build, replay, print table). This spec adds the dashboard build and serve steps.
+- `attack-corpus-replay`: the optional per-attack and per-event fields listed above are merged into that spec (requirements 8.8 and 8.9, design `AttackResult`, task 8). Dashboard task 1 verifies them and regenerates `results.schema.json`. The `npm run demo` definition is also merged there (requirement 9.1); this spec owns the dashboard build and serve steps, `--no-serve`, and `--port`.
 - `package.json`: adds devDependencies `vite`, `puppeteer-core`, `jsdom`, and scripts `dashboard:build`, `dashboard:smoke`.
 - `structure.md`: adds `docs/screenshots/`, `src/serve/`, and `scripts/`.

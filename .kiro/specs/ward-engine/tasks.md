@@ -50,9 +50,9 @@
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.11, 12.3_
 
 - [ ] 9. Bundle the hook into one file
-  - Add `scripts/build-hook.mjs` using esbuild to bundle `bin/ward-hook.ts` plus compiled rules into `dist/ward-hook.mjs` (platform node, format esm, no external deps)
+  - Add `scripts/build-hook.mjs` using esbuild to bundle `bin/ward-hook.ts` plus compiled rules into `dist/ward-hook.mjs` (platform node, format esm, no external deps), with optional `--rules <dir>` and `--out <path>` (defaults `wards/rules` and `dist/ward-hook.mjs`; writes only to `--out`)
   - Add an integration test that spawns `node dist/ward-hook.mjs` from a temp directory for an allow payload, a block payload, and garbage input, and checks exit code, stdout, and stderr
-  - _Requirements: 2.9, 4.1, 4.2, 4.4, 4.10, 4.11_
+  - _Requirements: 2.9, 4.1, 4.2, 4.4, 4.10, 4.11, 4.12_
 
 - [ ] 10. Cross-shape and invariance checks
   - Add a table-driven test that feeds the same logical call in CLI v2, CLI v3, IDE, and IDE-legacy shapes and asserts identical decisions for one attack and one benign call per class
