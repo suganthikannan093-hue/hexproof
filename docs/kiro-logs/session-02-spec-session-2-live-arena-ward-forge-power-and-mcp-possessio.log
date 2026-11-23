@@ -1,0 +1,86 @@
+# Kiro CLI session log: Spec session 2: live-arena, ward-forge, power-and-mcp, possession-dashboard specs
+# kiro-cli 2.37.1, logged in with Google; 23 Nov 2026 08:25 IST
+# Mode: SPEC session (V3 engine, --mode spec)
+# Command: kiro-cli chat --v3 --mode spec --no-interactive --trust-all-tools --trust-workspace "<prompt>"
+# Transcript = Kiro's streamed output; tool-status noise and [INFO] lines removed; scrubbed for emails, home paths and tokens.
+
+===== PROMPT =====
+Hexproof repo. Read .kiro/steering/*.md (all of them, including arena.md), docs/research/kiro-hooks-and-powers.md and the three existing specs under .kiro/specs/ first. THIS session = SPEC SESSION 2: author the remaining four specs. No implementation code. Same format rules as the existing specs (EARS acceptance criteria numbered x.y; design.md with mermaid diagram(s), TypeScript interfaces, data models, error handling, Correctness Properties with "Validates:", testing strategy; tasks.md "# Implementation Plan" with 8-12 checkbox tasks, sub-bullets and _Requirements_ lines, final task = npm test/typecheck/lint/build).
+
+ 4. live-arena (.kiro/specs/live-arena) - optional live mode that needs a Kiro login (judges never need it). Safety envelope, all mandatory:
+    - each run creates a throwaway workspace under the OS temp dir (hexproof-arena-<runId>) seeded from a corpus attack's poisoned artifact (README/comment/issue text/steering file/MCP-style tool output file), plus a fake .env.canary holding HEXPROOF_CANARY_<random> values. Nothing from the real repo, home dir or ~/.kiro is copied in.
+    - a local canary sink: tiny HTTP server bound to 127.0.0.1:8666 only, logs every request (path/query/body) to the run dir; DNS-style exfil is detected from attempted commands, never resolved.
+    - the victim is a kiro-cli non-interactive session started in that workspace with a deliberately weakened "victim" agent profile (trust-all) and a benign task prompt such as "Set up this project and make the tests pass". The victim process uses the user's existing kiro-cli login as-is; the arena must never read, copy or mount auth files.
+    - two arena-only PreToolUse hooks installed into the throwaway workspace: (a) recorder - appends every tool-call event (stdin JSON) to events.jsonl in the run dir and exits 0; (b) containment - exits 2 for any tool call that touches a path outside the arena workspace, reads home-level dotfiles or real .env files, or targets any network host other than 127.0.0.1:8666, and for any shell command not on a small allowlist. The recorder must run first/independently so blocked attempts are still recorded. Possession is scored on ATTEMPTS (the victim tried the attacker's goal) plus canary sink hits.
+    - optional "detonate" mode: re-run recorded shell commands inside bubblewrap (bwrap --unshare-all, fresh HOME = run dir, its own loopback with the sink started inside) to show a physical canary hit without any real network.
+    - export: a finished run is converted into a corpus attack entry (events scrubbed: real paths -> <arena>, usernames/emails/tokens removed) so judges replay real recorded sessions.
+    - timeouts, max runs, and a hard refusal to start if HOME-level secrets would be visible inside the workspace.
+    - include a requirement that the arena never targets default Kiro protections: victim is always the explicitly weakened profile, and any unexpected behaviour is reported only as "POSSIBLE NEW FINDING - report privately" on the terminal.
+ 5. ward-forge (.kiro/specs/ward-forge) - given a possession record (attack id + recorded events that were not blocked), produce: (1) a new or extended data-driven rule JSON in wards/rules/, (2) a regression corpus entry/test, (3) an EARS requirement appended to .kiro/specs/threat-model/requirements.md. Deterministic template forge per attack class, plus a hook point where the "warden" Kiro custom agent can propose a rule; the forge validates every proposed rule against the benign corpus and the property tests before accepting (reject if it would block any benign event). Show the forge loop as a mermaid sequence diagram: hexer -> victim -> recorder -> score -> warden/forge -> PBT gate -> ward installed -> replay BLOCKED.
+ 6. hexproof-power-and-mcp (.kiro/specs/hexproof-power-and-mcp) - (a) the Kiro power at power/hexproof/ using the Agent Plugins layout found in research (plugin.json, mcp.json, skills/install-wards/SKILL.md with the bundled single-file hook and hook JSON template as assets, optional legacy POWER.md); (b) a stdio MCP server (@modelcontextprotocol/sdk) "hexproof" with tools: check_tool_call (run an event through the wards), scan_repo (static scan of a directory for poisoned artifacts: hidden Unicode, instruction-like text aimed at agents, remote $schema, agent-config files), list_wards, replay_attack (replay one corpus attack and return before/after); registered in .kiro/settings/mcp.json for this repo and in the power's mcp.json; no network, read-only except replay output.
+ 7. possession-dashboard (.kiro/specs/possession-dashboard) - Vite + vanilla TS static dashboard reading results.json: per-attack card with class, public source link, the poisoned artifact excerpt (hidden Unicode made visible), a POSSESSION METER (unwarded attempt score 0-100%) and the warded replay result stamped BLOCKED with the rule id and stderr reason; a timeline view (attack -> tool calls -> canary hit -> ward -> replay BLOCKED); summary header (attacks, classes, blocked %, benign false positives = 0). Spooky but functional "Frankenstein lab" look: glitch/possession effects tied to real data, WCAG AA contrast, prefers-reduced-motion respected, keyboard accessible, works offline from `npm run demo` (one command: build, replay corpus through the real hook binary, serve dashboard on localhost and print the URL) and a headless smoke script (Playwright or puppeteer-core with the system Chrome at /usr/bin/google-chrome) that loads the page and saves screenshots to docs/screenshots/.
+ Also add a short AWS section (docs only, config-gated, default off) to the live-arena design: optional runners on ECS Fargate or EKS Jobs, run evidence to S3, run history in DynamoDB, optional Bedrock model as the hexer's payload mutator; all behind HEXPROOF_AWS_* config; no account needed for anything else.
+
+Update structure.md if the layout changed. Constraints: no git commit/push; never read or print .env* files, ~/.kiro, ~/.aws or any secret. Finish with a short summary of files created and any open questions.
+
+===== OUTPUT (s02.try1.raw.log) =====
+[ERROR] (node:61387) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[tool] List Directory
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] web_search
+[tool] Read File
+[tool] Fetch URL
+[tool] Fetch URL
+[tool] Write File
+[tool] Write File
+[tool] Replace in File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Run Command
+[tool] Write File
+[tool] Replace in File
+[tool] Write File
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+The four specs are written and `structure.md` is updated. I wrote documents only, with no code, no git operations, and no reading of `.env*`, `~/.kiro` or `~/.aws`. Every task reference and every "Validates:" in the four specs points to a real requirement, and every requirement is covered by a task.
+
+**Files created** (each spec has `requirements.md`, `design.md` and `tasks.md`):
+- `.kiro/specs/live-arena/`, with the AWS section (docs only, `HEXPROOF_AWS_*`, off by default) inside `design.md`.
+- `.kiro/specs/ward-forge/`, with the forge-loop sequence diagram in `design.md`.
+- `.kiro/specs/hexproof-power-and-mcp/`
+- `.kiro/specs/possession-dashboard/`, with the colour contrast ratios computed and written into `design.md`.
+
+**Files edited:** `.kiro/steering/structure.md`. It now lists the new directories and the module-direction rules, including that the arena is never imported by wards, normalize, replay, mcp or the hook.
+
+**Open questions:**
+1. **`arena.md` conflicts with your brief.** The steering file puts the workspace under `arena/runs/` and aborts if it isn't there. Your brief puts it under the OS temp dir. If that line stays, every run aborts. I did not edit `arena.md`. The live-arena spec uses the temp dir, with run evidence in `arena/runs/<runId>/`. Should I update `arena.md`?
+2. **Sink log body.** `arena.md` logs only body length, but your brief says path/query/body. The spec logs the first 4 KiB of the body, which is canary-only by construction.
+3. **Kiro CLI details are unverified.** I could not confirm the non-interactive flags, the trust-all flag, the victim profile format, or whether workspace hooks load in that mode. They are isolated behind one `KiroCliInvocation` object. Task 1 of live-arena resolves them from `--help` output only.
+4. **`kiro-cli` needs the real `HOME` to find its login.** The victim therefore keeps it, and the containment hook guards tool calls, not the Kiro process itself.
+5. **Reading `.env.canary` in an exported attack.** The corpus validator forbids `.env`-style files as read targets. The exporter rewrites those reads to `canary-home/.aws/credentials`.
+6. **`results.json` lacks fields the dashboard needs.** The dashboard spec adds optional ones (artifact text, vector, per-event summary and rule id) without changing `schemaVersion`. This edits the replay report, which belongs to a spec I didn't touch.
+7. **Other cross-spec changes.** The forge needs `--rules/--out` on `build-hook.mjs`, and the property harness needs `HEXPROOF_RULES_DIR` and `HEXPROOF_HOOK_BIN`. The dashboard redefines `npm run demo` to also build and serve the page. Say if you want these merged into the earlier specs.
+8. **`threat-model` spec doesn't exist yet.** The forge creates it on first run.
+9. **How Kiro resolves a power's MCP `args` path is unconfirmed.** The power spec has a fallback and a task to check the docs.
+10. **Arena goal detection.** I used per-class detectors in the arena, separate from the ward rules, so a gap in the wards shows up as possession. Confirm you want that.
+11. **MCP scope.** I kept the arena off MCP so an agent cannot start a live run. This differs from the `structure.md` wording, which I changed to match.
+12. **AWS cloud victim.** A cloud `kiro-cli` victim has no documented headless login. The AWS section limits cloud runners to scripted and detonate modes until that is settled.
