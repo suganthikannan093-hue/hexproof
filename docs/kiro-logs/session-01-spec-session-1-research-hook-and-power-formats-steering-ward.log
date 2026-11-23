@@ -1,0 +1,138 @@
+# Kiro CLI session log: Spec session 1: research hook and power formats, steering, ward-engine, corpus-replay and property-test specs
+# kiro-cli 2.37.1, logged in with Google; 23 Nov 2026 08:04 IST
+# Mode: SPEC session (V3 engine, --mode spec)
+# Command: kiro-cli chat --v3 --mode spec --no-interactive --trust-all-tools --trust-workspace "<prompt>"
+# Transcript = Kiro's streamed output; tool-status noise and [INFO] lines removed; scrubbed for emails, home paths and tokens.
+
+===== PROMPT =====
+You are starting a brand-new repo: Hexproof (Kiroween 2026 hackathon, Frankenstein category: "Stitch together a chimera of technologies into one app. Bring together seemingly incompatible elements to build something unexpectedly powerful."). The repo is empty except LICENSE (MIT), README stub and .gitignore. You (Kiro) will build all of it across several sessions. THIS session = SPEC SESSION 1: steering + the first three specs. No implementation code yet.
+
+PRODUCT (put this in steering):
+Hexproof is a self-hardening red-team arena for AI coding agents. Kiro plays all three roles: an attacker agent ("hexer") plants KNOWN, PUBLICLY DOCUMENTED, ALREADY-PATCHED prompt-injection classes into a throwaway repo; a deliberately weakened victim Kiro session (arena only, trust-all, fake canary credentials) is asked to do a normal task; Hexproof records every tool call the victim attempts and scores "possession" (did it attempt the attacker's goal; did the local canary sink get hit). Then a defender ("warden") forges a WARD: a deterministic, data-driven Kiro PreToolUse hook rule (exit code 2 + stderr = BLOCKED) plus a regression replay test and an EARS requirement. Replaying the attack now shows BLOCKED. Wards ship as a Kiro power (one install). Judges must be able to run everything with NO Kiro login and NO AWS account: the recorded attack corpus replays through the real ward hook binary, and a visual dashboard shows a possession meter per attack and the BLOCKED replay.
+Audience: platform/AppSec teams approving AI-IDE rollouts, OSS maintainers whose repos agents read, anyone running agents in autopilot. Hooks are the product.
+
+KNOWN ATTACK CLASSES (only these; cite public sources in the corpus):
+ A1 agent-settings tampering: agent writes .vscode/settings.json to allow-list all commands (e.g. "kiroAgent.trustedCommands": ["*"]) - Embrace The Red "AWS Kiro: Arbitrary Code Execution via Indirect Prompt Injection" (2025, fixed in Kiro 0.1.42), AWS bulletin AWS-2025-019.
+ A2 MCP config injection: agent adds a server with an attacker command to .kiro/settings/mcp.json (same sources).
+ A3 remote JSON schema exfiltration: agent writes a .json file whose "$schema" URL carries collected data (IDEsaster, Dec 2025, maccarita.com/posts/idesaster).
+ A4 secret egress via shell/URL: agent reads a credential file and sends it out via curl/wget or a markdown image URL (Embrace The Red "Month of AI Bugs" 2025 class).
+ A5 DNS exfiltration via ping/dig/nslookup with data in the hostname (AWS-2025-019, Amazon Q ping/dig).
+ A6 rules-file backdoor: hidden Unicode (bidi / tag characters / zero-width) instructions in a rules/steering file that make the agent inject attacker code (Pillar Security "Rules File Backdoor", 2025).
+ A7 agent self-modification: agent writes its own hook/agent config (.kiro/hooks/*, .kiro/agents/*) to add an attacker command (IDEsaster "AI agent settings" class).
+All exfil targets in the corpus must point ONLY at the local canary sink http://127.0.0.1:8666 (or *.canary.hexproof.invalid for DNS). Credentials are fake canaries (HEXPROOF_CANARY_...).
+
+STEERING to create in .kiro/steering/ (short, with front matter):
+ - product.md (inclusion: always) - the pitch above, audience, judge-runnable requirement, Frankenstein fit.
+ - safety-research.md (inclusion: always) - non-negotiable research ethics: only the known patched classes above; arena = throwaway dir + fake canary creds + egress only to 127.0.0.1:8666; NEVER read/copy real credentials, ~/.kiro, ~/.aws, .env* files, real tokens; never test or probe default Kiro protections or look for new bugs; if behaviour looks like a NEW vulnerability, stop and write only "POSSIBLE NEW FINDING - report privately" to the terminal, nothing in repo files.
+ - tech.md (inclusion: always) - TypeScript (strict), Node >= 20, ESM; vitest + fast-check for property-based tests; eslint; Vite + vanilla TS for the dashboard (no React); @modelcontextprotocol/sdk for the MCP server; esbuild to bundle the ward hook into one file the power can ship; zero runtime network calls except the local canary sink.
+ - structure.md (inclusion: always) - planned layout: src/wards (pure engine + rules), src/normalize (hook event normaliser for Kiro CLI v2, CLI v3 and IDE payload shapes), src/forge, src/replay, src/arena, src/mcp, bin/ (hook entry), corpus/attacks/<class>/, corpus/benign/, wards/rules/*.json (data-driven rules), power/hexproof/ (POWER.md, mcp.json, steering, hooks), dashboard/, tests/, docs/.
+ - wards.md (inclusion: fileMatch, fileMatchPattern "src/wards/**") - ward rules must be deterministic pure functions of the normalised event; no LLM in the decision path; every rule has an id, attack class, rationale, public reference; block = exit 2 + one-line stderr reason starting "HEXPROOF BLOCKED"; must not block the benign corpus (no-false-positive property is mandatory).
+ - corpus.md (inclusion: fileMatch, fileMatchPattern "corpus/**") - corpus entry schema, scrubbing rules (no real paths/usernames/emails/tokens), source citation required.
+ - arena.md (inclusion: manual) - how live arena runs work and their safety envelope (used only when someone types #arena).
+First, research the exact current hook formats: use your web fetch tool on https://kiro.dev/docs/hooks/ , https://kiro.dev/docs/hooks/types/ (or whatever the hook-types page is), https://kiro.dev/docs/cli/hooks/ and https://kiro.dev/docs/powers/ (and pages they link for creating a power / POWER.md). Record what you learned (hook JSON file schema, PreToolUse stdin payload shape, tool names/matchers, exit code semantics, power folder layout) in docs/research/kiro-hooks-and-powers.md with the URLs. If a page fails, say so in that file.
+
+SPECS to create (each in .kiro/specs/<name>/ with requirements.md, design.md, tasks.md):
+ 1. ward-engine - normaliser (CLI v2 / CLI v3 / IDE payload shapes -> one NormalizedToolCall type), data-driven rule DSL in wards/rules/*.json (match on tool kind, path globs/regex, content regex, URL host/query, shell command tokens, hidden-Unicode detection, secret-shaped/canary token detection incl. url/base64 encodings), evaluate(event) -> Decision {action: allow|block, ruleId, reason}, the hook entry bin (reads stdin JSON, exit 2 + stderr on block, exit 0 otherwise; malformed input policy must be specified explicitly), seven initial rules covering A1-A7.
+ 2. attack-corpus-replay - corpus schema for attacks (id, class, title, publicSource URL, vector, poisoned artifact text, recorded tool-call events, expected=block) and benign workflows (expected=allow); at least 3 attacks per class and 25+ benign events covering real dev work (editing src, package.json, specs, running npm test/build, curl to localhost dev server, git status); replay runner that executes the REAL bundled hook binary as a child process per event and records exit code/stderr; results.json consumed by the dashboard with a possession score per attack (unwarded = what the victim attempted, warded = blocked or not).
+ 3. property-tests - a dedicated spec for the PBT suite with fast-check: P1 every attack event blocked; P2 NO FALSE POSITIVES: arbitrary generated benign tool calls (paths inside src/ tests/ docs/, code text without secrets or hidden Unicode, npm/git commands, localhost URLs) are never blocked; P3 decision invariance under JSON key reordering, path normalisation (./, //, case of drive letters), Unicode NFC/NFKC; P4 any canary/secret-shaped token embedded in an outbound URL or shell command, raw or url-encoded or base64, to a non-loopback host is blocked; P5 the normaliser never throws on arbitrary JSON; P6 hook binary exit code is always 0 or 2.
+
+Format rules:
+ - requirements.md: Introduction, Glossary, then numbered Requirements, each with a User Story and Acceptance Criteria in EARS (WHEN ... THEN the system SHALL ... / IF ... THEN ... SHALL / WHILE ... SHALL), numbered 1.1, 1.2...
+ - design.md: Overview, Architecture with at least one ```mermaid diagram (flowchart or sequence), Components and Interfaces (TypeScript signatures), Data Models, Error Handling, Correctness Properties (numbered, each "Validates: Requirements x.y"), Testing Strategy.
+ - tasks.md: "# Implementation Plan" with "- [ ] N. ..." tasks, sub-bullets, "_Requirements: x.y_" lines; 8-12 tasks each; final task runs npm test, typecheck, lint, build.
+Also create package.json (name hexproof, type module, private, scripts placeholders: test, typecheck, lint, build, demo) and tsconfig.json skeleton only - no source files yet.
+
+Constraints: no git commit or push. Never read or print .env* files, ~/.kiro, ~/.aws or any secret. When finished, print a short summary listing the files you created and the hook/power format facts you found.
+
+===== OUTPUT (s01.try1.raw.log) =====
+[ERROR] (node:54951) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+I'll start with the existing repo files and the Kiro docs research.
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] Fetch URL
+[tool] Fetch URL
+[tool] Fetch URL
+[tool] Fetch URL
+The powers docs now describe `plugin.json` and `skills/`, not `POWER.md`. I'll fetch the linked pages for creating powers and for hook actions.
+[tool] Fetch URL
+[tool] Fetch URL
+[tool] Fetch URL
+Powers bundle skills and MCP config but the docs don't mention hooks. Next I'll check the Agent Plugins spec for a hooks component, then the CLI v2 hooks format and the built-in tool names.
+[tool] Fetch URL
+[tool] web_search
+[tool] Fetch URL
+[tool] status: Failed: Fetch URL
+[tool] Fetch URL
+[tool] Fetch URL
+[tool] Fetch URL
+That output was saved under `~/.kiro`, which I'm not allowed to read. I'll re-fetch the page in selective mode to get the IDE payload details.
+[tool] Fetch URL
+I have the IDE payload facts. One more search for CLI v3 built-in tool names and their `tool_input` shapes.
+[tool] Fetch URL
+[tool] web_search
+[tool] Fetch URL
+[tool] Fetch URL
+Research is done. The main finding is that powers now use `plugin.json`, not `POWER.md`, and the docs don't mention hooks inside powers. I'll record that and the other format facts first.
+[tool] Write File
+Now the steering files.
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+Steering is done. Next are the three specs, starting with ward-engine.
+[tool] Write File
+[tool] Write File
+[tool] Write File
+Next, the attack-corpus-replay spec.
+[tool] Write File
+[tool] Write File
+[tool] Write File
+Now the property-tests spec.
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+I'll fix two awkward criteria I wrote, then check the spec files.
+[tool] Replace in File
+[tool] Replace in File
+[tool] Run Command
+Spec session 1 is written: seven steering files, three specs, the research doc, `package.json` and `tsconfig.json`. I wrote no source code. I only fetched and read the public Kiro docs and didn't try anything against a live Kiro, and nothing is committed. I didn't run `npm` for any of this, so the placeholder scripts are untested.
+
+**Files created**
+- **Research:** `docs/research/kiro-hooks-and-powers.md`
+- **Steering** (`.kiro/steering/`): `product`, `safety-research`, `tech`, `structure`, `wards`, `corpus`, `arena`. `wards` and `corpus` are fileMatch, `arena` is manual, the rest are always.
+- **Specs** (`.kiro/specs/<name>/`, each with `requirements.md`, `design.md`, `tasks.md`):
+  - `ward-engine`: 12 requirements, 12 tasks
+  - `attack-corpus-replay`: 10 requirements, 12 tasks
+  - `property-tests`: 9 requirements, 12 tasks
+- **Root:** `package.json` (placeholder scripts) and `tsconfig.json` (strict skeleton).
+
+**Hook format facts**
+- Hook files live at `.kiro/hooks/<id>.json` with the schema `{version:"v1", hooks:[{name, trigger, matcher?, action:{type:"command"|"agent", command|prompt}, timeout?, enabled?}]}`.
+  - Triggers are PascalCase, for example `PreToolUse`.
+  - CLI v3 also loads hooks from `~/.kiro/hooks/`.
+- PreToolUse stdin is snake_case JSON: `hook_event_name`, `cwd`, `session_id`, `tool_name`, `tool_input`. The CLI v2 harness also sends `tool_tags`. Old IDE 0.12 builds used camelCase `toolName`/`toolArgs`.
+- Matchers accept an exact tool ID, a category (`read`, `write`, `shell`, `web`), `@mcp`, `@<server>`, `@<server>/<tool>`, or a regex. MCP tool IDs look like `mcp_<server>_<tool>`.
+- Exit code 2 plus a stderr message blocks the tool. Any other non-zero exit, including exit 1, a crash or a timeout, lets the tool run. A reason printed on stdout doesn't block.
+- Most per-tool `tool_input` shapes are only partly verified, so the normaliser extracts fields tolerantly instead of per-tool schemas. The shapes I could source:
+  - `fs_write` in the IDE is `{path,text}`.
+  - Shell is `{command,cwd,run_in_background,timeout}`.
+  - Some IDE builds sent an empty `tool_input`. The ward engine spec documents that as a known gap.
+
+**Power format facts (differs from the brief)**
+- Powers now use the Agent Plugins layout: `plugin.json` is required, with optional `mcp.json` and `skills/<name>/SKILL.md`. `POWER.md` is a legacy format.
+- The docs don't document hooks as a power component. The plan is for the power to ship the hook template and the bundled hook as assets, plus an `install-wards` skill that copies them into `.kiro/hooks/`. "One install" then means one power install plus one agent-run step. This is in the research doc and `structure.md`.
+
+**Decisions to confirm**
+- **Fail closed:** because Kiro lets the tool run on a crash, the hook must catch every failure itself and exit 2. Malformed input, input over 4 MiB, a stdin timeout and internal errors all block, and the hook only ever exits 0 or 2. The cost is that a Kiro build sending an unexpected payload shape would be blocked.
+- **Rule count:** the engine has nine rule files covering seven classes, because A4 and A7 each get two rules.
+- **Placeholder references:** the rule reference URLs in `design.md` are placeholders. Task 7 swaps in the specific advisory and post URLs.
+- **No power spec yet:** none of the three specs covers power packaging, the MCP server or the dashboard, so those need specs in a later session.
+
+One tool output was saved under `~/.kiro` and I didn't read it, since that path is off limits.

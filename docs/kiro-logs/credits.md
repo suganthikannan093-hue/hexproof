@@ -1,0 +1,6 @@
+# Kiro credit ledger (from `/usage`, kiroween-26 bonus pool of 4,000)
+
+| When (IST) | Milestone | kiroween-26 used | Plan credits used |
+| --- | --- | --- | --- |
+| 23 Nov 07:55 | Start (fresh login) | 0.00 | 0.00 / 50 |
+| 23 Nov 08:04 | After session 01 (spec session 1) | 10.01 | 0.00 / 50 |

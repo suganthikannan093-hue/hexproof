@@ -1,0 +1,18 @@
+{
+  "name": "hexproof",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hardening red-team arena for AI coding agents (Kiroween 2026).",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "echo \"placeholder: implemented in ward-engine task 1\" && exit 0",
+    "typecheck": "echo \"placeholder: implemented in ward-engine task 1\" && exit 0",
+    "lint": "echo \"placeholder: implemented in ward-engine task 1\" && exit 0",
+    "build": "echo \"placeholder: implemented in ward-engine task 9\" && exit 0",
+    "demo": "echo \"placeholder: implemented in attack-corpus-replay task 9\" && exit 0"
+  }
+}
