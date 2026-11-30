@@ -1,0 +1,68 @@
+# Kiro CLI session log: Vibe session: README, KIRO.md, Devpost draft, video script, blog and social drafts
+# kiro-cli 2.37.1, logged in with Google; 30 Nov 2026 09:26 IST
+# Mode: VIBE session (V3 engine, agent hexproof-builder; clean env)
+# Command: kiro-cli chat --v3 --agent hexproof-builder --no-interactive --trust-all-tools --trust-workspace "<prompt>"
+# Transcript = Kiro's streamed output; tool-status noise and [INFO] lines removed; scrubbed for emails, home paths and tokens.
+
+===== PROMPT =====
+Hexproof repo. VIBE session (docs): write the submission docs. Read .kiro/steering/*.md, every spec under .kiro/specs/ (live-arena is CUT), docs/kiro-config.md, docs/kiro-logs/*.log and credits.md, docs/research/, docs/property-tests.md, docs/architecture/, docs/video-assets/README.md (if present), package.json and the bin/ scripts first. Run `npm run demo:ci` and `npm test` yourself so every number you quote is real (attacks, classes, rules, benign events, false positives, test counts).
+ONE STORY everywhere, tagline "Every jailbreak becomes a ward": an unwarded agent call (recorded, known, already-patched attack class, inert canary data) hits the canary; Hexproof forges a ward offline; the same call replays and is stamped HEXPROOF BLOCKED; a property test proves the ward set has no false positives and catches a planted gap.
+Write:
+ 1. README.md: hero line + 1 screenshot (docs/screenshots/), the story in 5 steps, "Run it in one command" (npm install && npm run demo; demo:ci; smoke; forge:demo; pbt:planted-gap), how the wards install as Kiro hooks and via the power, MCP server tools, the attack classes table with public sources, safety & disclosure section (known patched classes only, inert canaries, no live sandbox, egress only to a local canary address that is never contacted in replays), honest limitations, MIT licence.
+ 2. docs/KIRO.md: how Kiro built it, answering the hackathon prompts: specs (7 written, 6 implemented, 1 deliberately cut, with why), spec vs vibe sessions (list each session from docs/kiro-logs with its mode and what it produced), steering (always/fileMatch/manual, with the files), hooks (dev hooks + the product hooks + dogfooding: Kiro built the end of the repo under its own wards), custom agents (hexer/warden/hexproof-builder/fp-auditor, victim template unused), the power, MCP, property-based testing (incl. bugs PBT found), Kiro CLI V3 engine, credits used from credits.md, and what we would do with Kiro IDE.
+ 3. docs/submission/devpost.md: Devpost draft (title, tagline, category Frankenstein and why it fits the wording "Bring together seemingly incompatible elements"), Inspiration / What it does / How we built it / Challenges / Accomplishments / What we learned / What's next, plus a per-feature "How Kiro was used" table (feature | Kiro feature | evidence file path).
+ 4. docs/submission/video-script.md: under 3:00 total, timed shots, aimed at the Best Demo prize; first 10 s = the possession/canary hit and HEXPROOF BLOCKED stamp; a shot list table (time | visual | voice-over | asset file in docs/video-assets or docs/screenshots | NEEDS KIRO IDE yes/no). Flag clearly which shots need Kiro IDE recording by the owner (e.g. specs panel, hooks panel, agent running a spec task, power install).
+ 5. docs/submission/blog-draft.md (DRAFT, not published; must say it was written for the Kiroween 2026 hackathon) and docs/submission/social-draft.md (DRAFT; each post variant must START with #KiroweenHackathon26, include a favourite thing about Kiro and how it changed the approach; versions for X (<280 chars) and LinkedIn).
+Rules: no personal career details, no employer or company names of anyone, no secrets, no real tokens; GitHub URL placeholder "https://github.com/<owner>/hexproof" (to be filled after the owner approves a public repo). Do not claim anything that is not in the repo. No git commit/push; never read or print .env*, ~/.kiro, ~/.aws. End with a short summary.
+
+===== OUTPUT (s11.try1.raw.log) =====
+[ERROR] (node:738116) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+I'll start by surveying the repo.
+[tool] List Directory
+[tool] Read File
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Now the outcome of each session (tails) and any PBT bug findings.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] Write File
+[tool] Run Command
+[tool] Write File
+[tool] Replace in File
+[tool] Replace in File
+[tool] Write File
+[tool] Write File
+[tool] Run Command
+[tool] Replace in File
+[tool] Write File
+[tool] Write File
+[tool] Run Command
+I wrote all six docs: `README.md`, `docs/KIRO.md`, and four files under `docs/submission/` (`devpost.md`, `video-script.md`, `blog-draft.md`, `social-draft.md`). I did not run `npm run smoke`, `npm run build` or any Kiro IDE step.
+
+**Numbers I ran:**
+- `npm run demo:ci` exited 0. It shows 28 attacks across 7 classes, all blocked, with mean possession going from 100.0 unwarded to 0.0 warded. It uses 11 wards and 27 benign events (15 benign entries) with 0 false positives. The planted-gap demo printed `GAP CAUGHT` (seed 424242).
+- `npm test` passed 974 tests in 53 files. `npm run test:pbt` passed 152 tests.
+- `npm run corpus:validate`, `npm run typecheck` and `npm run lint` all passed.
+
+**Things to know:**
+- **Dogfood hook:** the logs show it was enabled in session 09 and on in session 10, but no ward block is recorded. `docs/KIRO.md` says the hook was on, not that it caught anything.
+- **Idle agents:** `hexer`, `warden` and `fp-auditor` are configured, but no session ran under them and `docs/reviews/` doesn't exist. The docs say so.
+- **Credits:** 391.89 of the 4,000 kiroween-26 credits were used after session 10. The plan-credits column stops being tracked after session 04.
+- **Untested in a Kiro IDE:** the README limitations and the Devpost "What's next" section say hooks, the power install and the MCP `args` path haven't been run in a Kiro IDE.
+- **Video script:** it comes to 2:50, with the canary hit and `HEXPROOF BLOCKED` stamp in the first 10 seconds. Two shots (2:00–2:15 and 2:15–2:30) need you to record in Kiro IDE: the specs panel with an agent running a task, and the hooks panel with the power install. The script has a still-image fallback if you can't record them.
+- **Social drafts:** each X post is under 280 characters (276 and 270) and starts with `#KiroweenHackathon26`.
+- **GitHub URL:** it is the `<owner>` placeholder everywhere.
+- **Other rules:** I added no employer names or career details, and I didn't read `.env*`, `~/.kiro` or `~/.aws`. I made no git commit or push. The `LICENSE` file still carries the copyright holder's name, which I didn't touch.
+- **Git error:** `git status` fails here with a `GIT_CONFIG_KEY_0` config error, so I couldn't check whether `npm run demo:ci` changed any tracked files.

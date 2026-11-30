@@ -14,3 +14,4 @@
 | 30 Nov 08:31 | After session 8 (possession-dashboard) | 348.16 | see /usage |
 | 30 Nov 08:44 | After session 9 (hexproof-power-and-mcp) | 386.98 | see /usage |
 | 30 Nov 09:13 | After session 10 (vibe: video assets) | 391.89 | see /usage |
+| 30 Nov 09:26 | After session 11 (vibe: docs) | 399.36 | see /usage |
