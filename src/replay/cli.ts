@@ -1,4 +1,3 @@
-import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 import { ATTACK_CLASSES } from './schema.js';
@@ -171,25 +170,4 @@ export async function replayMain(argv: string[], io: CliIO, root = findRepoRoot(
   if (file.summary.possessedCount > 0) io.err(`FAIL: ${file.summary.possessedCount} attack(s) POSSESSED\n`);
   if (file.summary.falsePositiveCount > 0) io.err(`FAIL: ${file.summary.falsePositiveCount} benign event(s) blocked (false positives)\n`);
   return file.summary.possessedCount > 0 || file.summary.falsePositiveCount > 0 ? EXIT.failed : EXIT.ok;
-}
-
-/** `npm run demo`: build the hook, replay, print the table. The dashboard steps belong to the possession-dashboard spec. */
-export async function demoMain(argv: string[], io: CliIO, root = findRepoRoot(io.cwd)): Promise<number> {
-  const parsed = parseReplayArgs(argv);
-  if (typeof parsed === 'string') {
-    io.err(`demo: ${parsed}\nusage: demo [--no-serve] [--port <n>]\n`);
-    return EXIT.usage;
-  }
-  const build = spawnSync(process.execPath, [join(root, 'scripts', 'build-hook.mjs')], { cwd: root, stdio: 'inherit' });
-  if (build.status !== 0) {
-    io.err('demo: building the hook failed\n');
-    return EXIT.failed;
-  }
-  const code = await replayMain([], io, root);
-  if (existsSync(join(root, 'dashboard', 'package.json'))) {
-    io.out('dashboard: build and serve are provided by the possession-dashboard spec and are not wired into this demo yet\n');
-  } else {
-    io.out('dashboard: not present yet (possession-dashboard spec); the results are in dashboard/public/results.json\n');
-  }
-  return code;
 }

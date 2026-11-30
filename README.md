@@ -10,9 +10,15 @@ No Kiro login, AWS account, environment variables, or network are needed. Node 2
 
 ```
 npm ci
-npm run demo -- --no-serve
+npm run demo
 ```
 
-The demo builds `dist/ward-hook.mjs`, spawns it once per recorded event, writes `dashboard/public/results.json`, and prints a table with the unwarded and warded possession score and a verdict for each attack, plus the benign false-positive count. It exits non-zero if any attack is POSSESSED or any benign event is blocked. The dashboard step comes with the possession-dashboard spec.
+One command builds the ward hook, replays the corpus through it, runs the offline forge demo (held-out attack to ward) and the planted-gap property demo, builds the dashboard, serves it on `127.0.0.1` and prints `Dashboard: http://127.0.0.1:<port>/`. `npm run demo:ci` does the same without the server. `npm run demo -- --port <n>` picks a port. The exit code is non-zero if an attack is POSSESSED or a benign event is blocked.
 
-Other commands: `npm run corpus:validate`, `npm run replay`. See [docs/corpus.md](docs/corpus.md).
+## Dashboard
+
+The page opens on a step-through story: held-out attack, unwarded call, canary hit, the forged rule JSON, then the same call stamped `HEXPROOF BLOCKED [rule-id]`. Use the buttons or the arrow keys, or open `?autoplay=1` to record it. Below are the summary (attacks, classes, blocked percent, benign false positives), the planted-gap property result, and a card and timeline view per attack. See [docs/architecture/dashboard.md](docs/architecture/dashboard.md).
+
+`npm run smoke` loads the built page in headless Chrome (`/usr/bin/google-chrome`, override with `HEXPROOF_CHROME`; no browser is downloaded), checks the page, and saves screenshots to `docs/screenshots/`. Run `npm run demo:ci` first. It is not part of `npm test`.
+
+Other commands: `npm run corpus:validate`, `npm run replay`, `npm run forge:demo`, `npm run pbt:planted-gap`. See [docs/corpus.md](docs/corpus.md).

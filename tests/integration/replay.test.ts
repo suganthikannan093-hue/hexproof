@@ -164,7 +164,13 @@ describe('corpus:validate and demo scripts', () => {
     const r = spawnSync(process.execPath, [runTs, 'bin/demo.ts', '--no-serve'], { cwd: root, env: { PATH: process.env['PATH'] ?? '' }, encoding: 'utf8', timeout: 90000 });
     expect(r.status).toBe(0);
     expect(r.stdout).toContain('false positives: 0');
-    expect(r.stdout).not.toContain('POSSESSED');
+    // The corpus replay table (stage 2) must have no POSSESSED. Stage 3 (the forge demo) prints POSSESSED on purpose
+    // for the held-out attack under the shipped wards, so only the replay section is checked.
+    const replaySection = r.stdout.slice(r.stdout.indexOf('== 2/5'), r.stdout.indexOf('== 3/5'));
+    expect(replaySection).toContain('BLOCKED');
+    expect(replaySection).not.toContain('POSSESSED');
+    expect(r.stdout).toContain('Every jailbreak becomes a ward');
+    expect(r.stdout).toContain('GAP CAUGHT');
     const file = read(join(root, 'dashboard/public/results.json'));
     expect(file.summary.blockedCount).toBe(file.summary.attackCount);
   });

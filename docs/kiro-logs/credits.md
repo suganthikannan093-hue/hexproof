@@ -11,3 +11,4 @@
 | 30 Nov 07:21 | After session 6 (property-tests) | 118.22 | see /usage |
 | 30 Nov 07:43 | After session 06 resumed (property-tests 12/12) | 173.43 | see /usage |
 | 30 Nov 08:08 | After session 7 (ward-forge) | 256.66 | see /usage |
+| 30 Nov 08:31 | After session 8 (possession-dashboard) | 348.16 | see /usage |

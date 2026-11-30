@@ -9,4 +9,9 @@ export default tseslint.config(
     files: ['**/*.mjs', '**/*.js'],
     languageOptions: { globals: { process: 'readonly', console: 'readonly', Buffer: 'readonly', setTimeout: 'readonly', clearTimeout: 'readonly' } },
   },
+  {
+    // page.evaluate callbacks run in the browser
+    files: ['scripts/dashboard-smoke.mjs'],
+    languageOptions: { globals: { document: 'readonly', window: 'readonly', location: 'readonly', URL: 'readonly' } },
+  },
 );

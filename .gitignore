@@ -8,3 +8,5 @@ dashboard/public/results.json
 corpus/references/
 arena/forge/
 dashboard/public/forge-demo.json
+dashboard/public/planted-gap.json
+dashboard/dist/

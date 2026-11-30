@@ -3,7 +3,7 @@
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -15,6 +15,6 @@
     "resolveJsonModule": true,
     "noEmit": true
   },
-  "include": ["src", "bin", "tests", "scripts"],
+  "include": ["src", "bin", "tests", "scripts", "dashboard/tests"],
   "exclude": ["node_modules", "dist", "dashboard"]
 }

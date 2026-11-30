@@ -16,7 +16,7 @@ import { recordFromResults } from './record.js';
 import { forge } from './run.js';
 import { buildBundle } from './stage.js';
 import type { ForgeOutcome } from './run.js';
-import type { ForgeEnv, GateCheck } from './types.js';
+import type { ForgeEnv, GateCheck, WardRule } from './types.js';
 import { bundlePathOf } from './verify.js';
 
 export const DEMO_ATTACK_ID = 'A4-900-heldout-irm-canary-post';
@@ -51,7 +51,7 @@ export interface ForgeDemoResult {
   generatedAt: string;
   attack: { id: string; class: string; title: string; publicSource: string; poisonedArtifact: string };
   before: ReplaySummary;
-  ward: { id: string; action: string; origin: string; title: string; reason: string; gate: GateCheck[]; files: string[] };
+  ward: { id: string; action: string; origin: string; title: string; reason: string; gate: GateCheck[]; files: string[]; rule: WardRule; previous: WardRule | null };
   after: ReplaySummary & { blockLine: string };
   benign: { events: number; falsePositives: number };
 }
@@ -217,7 +217,7 @@ export async function runForgeDemo(opts: DemoOptions, io: DemoIO): Promise<DemoO
       generatedAt: io.clock().toISOString(),
       attack: { id: entry.id, class: entry.class, title: entry.title, publicSource: entry.publicSource, poisonedArtifact: entry.poisonedArtifact.text },
       before: summarise(before.attack, hookBefore.ruleSetHash),
-      ward: { id: prop.rule.id, action: prop.action, origin: prop.origin, title: prop.rule.title, reason: prop.rule.reason, gate: rep.gate, files: rep.files },
+      ward: { id: prop.rule.id, action: prop.action, origin: prop.origin, title: prop.rule.title, reason: prop.rule.reason, gate: rep.gate, files: rep.files, rule: prop.rule, previous: prop.previous },
       after: { ...summarise(after.attack, hookAfter.ruleSetHash), blockLine },
       benign: { events: benignEvents.length, falsePositives },
     };
