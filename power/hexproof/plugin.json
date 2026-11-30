@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "hexproof",
+  "version": "1.0.0",
+  "description": "Deterministic PreToolUse wards against known, patched prompt-injection classes (A1 to A7), plus an MCP server to check calls, scan repos, and replay recorded attacks.",
+  "author": { "name": "Hexproof" },
+  "keywords": ["security", "hooks", "prompt-injection", "mcp"],
+  "homepage": "https://example.invalid/replace-at-release",
+  "repository": "https://example.invalid/replace-at-release",
+  "license": "MIT"
+}

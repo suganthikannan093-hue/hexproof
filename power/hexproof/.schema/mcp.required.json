@@ -1,0 +1,6 @@
+{
+  "file": "mcp.json",
+  "required": ["$schema", "mcpServers"],
+  "const": { "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json" },
+  "serverRequired": ["type", "command", "args"]
+}

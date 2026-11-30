@@ -21,4 +21,8 @@ The page opens on a step-through story: held-out attack, unwarded call, canary h
 
 `npm run smoke` loads the built page in headless Chrome (`/usr/bin/google-chrome`, override with `HEXPROOF_CHROME`; no browser is downloaded), checks the page, and saves screenshots to `docs/screenshots/`. Run `npm run demo:ci` first. It is not part of `npm test`.
 
+## Kiro power and MCP server
+
+`power/hexproof/` is a Kiro power (Agent Plugins layout): the `install-wards` skill installs the single-file ward hook, and a stdio MCP server named `hexproof` offers `check_tool_call`, `scan_repo`, `list_wards`, and `replay_attack`. `npm run build` produces `dist/hexproof-mcp.mjs` and refreshes the power copies. In this repository the server is registered in `.kiro/settings/mcp.json`. See [power/hexproof/README.md](power/hexproof/README.md) and [docs/architecture/power-and-mcp.md](docs/architecture/power-and-mcp.md). Judges do not need it: the demo above runs without Kiro.
+
 Other commands: `npm run corpus:validate`, `npm run replay`, `npm run forge:demo`, `npm run pbt:planted-gap`. See [docs/corpus.md](docs/corpus.md).

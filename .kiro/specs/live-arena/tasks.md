@@ -1,3 +1,5 @@
+> **Status: CUT** (out of scope for the hackathon; replays of recorded, known, patched attacks replace live runs). Nothing in this spec is built or planned. It is kept for reference only.
+
 # Implementation Plan
 
 - [ ] 1. Define arena types, run identity, and the Kiro CLI invocation

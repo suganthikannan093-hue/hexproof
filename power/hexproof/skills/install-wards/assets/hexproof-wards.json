@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "hexproof-wards",
+      "description": "Deterministic PreToolUse wards. Exit 2 blocks.",
+      "trigger": "PreToolUse",
+      "matcher": "write|shell|web|@mcp",
+      "action": { "type": "command", "command": "node .kiro/hexproof/ward-hook.mjs" },
+      "timeout": 10,
+      "enabled": true
+    }
+  ]
+}

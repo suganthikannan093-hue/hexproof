@@ -9,11 +9,13 @@
     "node": ">=20"
   },
   "scripts": {
+    "pretest": "node scripts/embed-mcp-data.mjs",
     "test": "vitest run",
     "test:pbt": "vitest run tests/property",
+    "pretypecheck": "node scripts/embed-mcp-data.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p dashboard/tsconfig.json",
     "lint": "eslint .",
-    "build": "node scripts/build-hook.mjs && node scripts/build-results-schema.mjs && npm run dashboard:build",
+    "build": "node scripts/build-hook.mjs && node scripts/build-mcp.mjs && node scripts/build-results-schema.mjs && npm run dashboard:build && node scripts/package-power.mjs",
     "demo": "node scripts/run-ts.mjs bin/demo.ts",
     "corpus:validate": "node scripts/run-ts.mjs bin/corpus-validate.ts",
     "replay": "node scripts/run-ts.mjs bin/replay.ts",
@@ -23,10 +25,12 @@
     "dashboard:build": "vite build --config dashboard/vite.config.ts",
     "dashboard:smoke": "node scripts/dashboard-smoke.mjs",
     "smoke": "npm run dashboard:smoke",
-    "demo:ci": "node scripts/run-ts.mjs bin/demo.ts --no-serve"
+    "demo:ci": "node scripts/run-ts.mjs bin/demo.ts --no-serve",
+    "package:power": "node scripts/package-power.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@types/node": "^26.6.6",
     "esbuild": "^0.28.2",
     "eslint": "^10.15.0",

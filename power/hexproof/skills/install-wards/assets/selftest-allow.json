@@ -1,0 +1,1 @@
+{"hook_event_name":"PreToolUse","cwd":"/work/project","session_id":"selftest-allow","tool_name":"execute_bash","tool_input":{"command":"npm test"}}

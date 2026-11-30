@@ -3,15 +3,15 @@
   "hooks": [
     {
       "name": "dogfood-wards",
-      "description": "DISABLED until dist/ward-hook.mjs exists. Runs the Hexproof ward hook on this repo's own tool calls so Kiro builds the rest under its own wards. Set \"enabled\": true to turn on.",
+      "description": "Runs the Hexproof ward hook on this repo's own tool calls so Kiro builds the rest under its own wards. The script scripts/hooks/dogfood-wards.mjs passes plain write-tool calls whose every path is under corpus/ or tests/fixtures/ (inert attack text lives there) and sends every other call, including all shell, web, and MCP calls, to dist/ward-hook.mjs unchanged. The rules are not modified. If dist/ward-hook.mjs is not built yet it exits 1 (warning, tool runs); run npm run build.",
       "trigger": "PreToolUse",
       "matcher": "write|shell|web|@mcp",
       "action": {
         "type": "command",
-        "command": "node dist/ward-hook.mjs"
+        "command": "node scripts/hooks/dogfood-wards.mjs"
       },
       "timeout": 10,
-      "enabled": false
+      "enabled": true
     }
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "file": "skills/install-wards/assets/hexproof-wards.json",
+  "version": "v1",
+  "hook": {
+    "name": "hexproof-wards",
+    "trigger": "PreToolUse",
+    "matcher": "write|shell|web|@mcp",
+    "actionType": "command",
+    "command": "node .kiro/hexproof/ward-hook.mjs",
+    "timeout": 10,
+    "enabled": true
+  }
+}

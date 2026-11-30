@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "hexproof": {
+      "command": "node",
+      "args": [
+        "dist/hexproof-mcp.mjs"
+      ],
+      "disabled": false,
+      "autoApprove": [
+        "check_tool_call",
+        "list_wards",
+        "scan_repo"
+      ]
+    }
+  }
+}

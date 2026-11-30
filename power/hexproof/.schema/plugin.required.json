@@ -1,0 +1,10 @@
+{
+  "file": "plugin.json",
+  "required": ["$schema", "name", "version", "description", "author", "keywords", "repository", "license"],
+  "const": {
+    "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+    "name": "hexproof",
+    "license": "MIT"
+  },
+  "authorRequired": ["name"]
+}

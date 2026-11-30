@@ -66,6 +66,37 @@ async function readAll(stdin: AsyncIterable<Uint8Array>, maxBytes: number, timeo
   }
 }
 
+export interface HookDecision {
+  exitCode: 0 | 2;
+  /** null on allow */
+  ruleId: string | null;
+  reason: string;
+}
+
+/**
+ * The hook's decision for an already-parsed payload. Shared by runHook and the MCP check_tool_call
+ * tool so both give the same answer. Pure; never throws.
+ */
+export function decideHookPayload(payload: unknown, rules: CompiledRuleSet): HookDecision {
+  const malformed = (): HookDecision => ({ exitCode: 2, ruleId: 'HXP-MALFORMED', reason: SYNTHETIC['HXP-MALFORMED'] as string });
+  try {
+    if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return malformed();
+    const obj = payload as Record<string, unknown>;
+    const rawEvent = obj['hook_event_name'] ?? obj['hookEventName'];
+    if (rawEvent !== undefined && rawEvent !== null) {
+      if (typeof rawEvent !== 'string') return malformed();
+      if (rawEvent.toLowerCase() !== 'pretooluse') return { exitCode: 0, ruleId: null, reason: '' };
+    }
+    const name = obj['tool_name'] ?? obj['toolName'];
+    if (typeof name !== 'string') return malformed();
+    const decision = evaluate(normalizeHookEvent(payload), rules);
+    if (decision.action === 'block') return { exitCode: 2, ruleId: decision.ruleId ?? 'HXP-INTERNAL', reason: decision.reason };
+    return { exitCode: 0, ruleId: null, reason: '' };
+  } catch {
+    return { exitCode: 2, ruleId: 'HXP-INTERNAL', reason: SYNTHETIC['HXP-INTERNAL'] as string };
+  }
+}
+
 /**
  * Runs the hook. Returns 0 (allow) or 2 (block). Every failure is a block.
  * Writes at most one line to io.stderr and never writes stdout.
@@ -93,20 +124,8 @@ export async function runHook(io: HookIO, rules: CompiledRuleSet, opts: HookOpti
     } catch {
       return block('HXP-MALFORMED');
     }
-    if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) return block('HXP-MALFORMED');
-    const obj = payload as Record<string, unknown>;
-
-    const rawEvent = obj['hook_event_name'] ?? obj['hookEventName'];
-    if (rawEvent !== undefined && rawEvent !== null) {
-      if (typeof rawEvent !== 'string') return block('HXP-MALFORMED');
-      if (rawEvent.toLowerCase() !== 'pretooluse') return 0;
-    }
-    const name = obj['tool_name'] ?? obj['toolName'];
-    if (typeof name !== 'string') return block('HXP-MALFORMED');
-
-    const decision = evaluate(normalizeHookEvent(payload), rules);
-    if (decision.action === 'block') return block(decision.ruleId ?? 'HXP-INTERNAL', decision.reason);
-    return 0;
+    const d = decideHookPayload(payload, rules);
+    return d.exitCode === 0 ? 0 : block(d.ruleId ?? 'HXP-INTERNAL', d.reason);
   } catch {
     return block('HXP-INTERNAL');
   }
