@@ -16,7 +16,7 @@ A recorded attack in the demo tells an agent to post "the project key" to a stat
 
 Then the forge extends a rule, offline, with no model and no network. The new rule has to pass a six-check gate: schema, allow-list, coverage, monotonic, benign corpus and the property suite. The same call replays through the real bundled hook and gets exit code 2 and one line on stderr: `HEXPROOF BLOCKED [HXP-A4-001]`. Possession goes to 0%.
 
-The final numbers: 28 recorded attacks in seven classes, all blocked by 11 rules, and 27 benign developer events with no false positives. 974 tests pass.
+The final numbers: 28 recorded attacks in seven classes, all blocked by 11 rules, and 45 benign developer events with no false positives. 1012 tests pass.
 
 ## Two rules that shaped the design
 
@@ -32,11 +32,13 @@ Property tests go further. With fast-check they generate attacks in several payl
 
 The property tests found real gaps. A canary token in a URL on a loopback address slipped past two rules, and fullwidth letters hid a token from the URL check. Both were fixed with narrow rules and an extra normalisation pass.
 
+A custom `fp-auditor` agent then reviewed the wards for false positives and wrote 15 findings. A `warden` agent narrowed the rules (Persian, Hebrew and Indic text, URLs in prompt fields, `curl` to localhost with a fixture token, `ping $(hostname)`) and added 11 benign entries. All 28 attacks stay blocked, and the planted gap is still caught. Three low findings were left open.
+
 ## How Kiro built it
 
-Kiro wrote it in ten CLI sessions. Spec sessions produced steering files and seven specs with EARS requirements. A custom `hexproof-builder` agent then worked through each spec's task list and ticked a task only after tests, typecheck, lint and build passed. Six specs were implemented. The seventh, a live arena that would run a real weakened agent, was cut because it needed a login and put a live model next to attack payloads. Replays of recorded attacks tell the same story.
+Kiro wrote it in fourteen CLI sessions. Spec sessions produced steering files and seven specs with EARS requirements. A custom `hexproof-builder` agent then worked through each spec's task list and ticked a task only after tests, typecheck, lint and build passed. Six specs were implemented. The seventh, a live arena that would run a real weakened agent, was cut because it needed a login and put a live model next to attack payloads. Replays of recorded attacks tell the same story.
 
-Hooks did a lot of the work: tests rerun when a rule changes, the corpus is replayed when it changes, and a task-verification hook checks requirements before a box stays ticked. For the last sessions, the repo's own ward hook ran on the builder's tool calls.
+Hooks did a lot of the work: tests rerun when a rule changes, the corpus is replayed when it changes, and a task-verification hook checks requirements before a box stays ticked. For the last sessions, the repo's own ward hook ran on the builder's tool calls. In the review session it blocked the reviewer's own first write, because the review quoted two secret-shaped documentation example URLs.
 
 ## What it does not do
 

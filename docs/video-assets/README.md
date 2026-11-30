@@ -5,12 +5,12 @@ It uses the system Chrome (`/usr/bin/google-chrome`) and ffmpeg (`/usr/bin/ffmpe
 Terminal footage runs the real commands in a pseudo-terminal, so the colours are the programs' own. The transcripts hold the same text without colour codes.
 Dashboard data comes from the replay results in `dashboard/dist`, so counts match the last `npm run demo:ci`.
 
-Total size: 10.5 MB. No file exceeds 20 MB.
+Total size: 11.0 MB. No file exceeds 20 MB.
 
 | File | Duration | Format / size | Content | Video-script shot |
 | --- | --- | --- | --- | --- |
-| `story-autoplay.mp4` | 21.3 s | 1920x1080 h264 yuv420p 30/1 fps, 0.8 MB | Dashboard story view, steps 1 to 5 on autoplay, ending on the HEXPROOF BLOCKED stamp (held 3 s). | Forge story: attack, canary hit, ward forged, replay BLOCKED. |
-| `dashboard-tour.mp4` | 31.1 s | 1920x1080 h264 yuv420p 30/1 fps, 6.0 MB | Smooth scroll: summary header, attack grid, an A6 hidden-Unicode card, timeline, planted-gap panel. | Dashboard overview and the hidden-Unicode (A6) beat. |
+| `story-autoplay.mp4` | 21.4 s | 1920x1080 h264 yuv420p 30/1 fps, 0.8 MB | Dashboard story view, steps 1 to 5 on autoplay, ending on the HEXPROOF BLOCKED stamp (held 3 s). | Forge story: attack, canary hit, ward forged, replay BLOCKED. |
+| `dashboard-tour.mp4` | 31.1 s | 1920x1080 h264 yuv420p 30/1 fps, 6.5 MB | Smooth scroll: summary header, attack grid, an A6 hidden-Unicode card, timeline, planted-gap panel. | Dashboard overview and the hidden-Unicode (A6) beat. |
 | `terminal-forge-demo.mp4` | 19.7 s | 1920x1080 h264 yuv420p 30/1 fps, 1.9 MB | `npm run forge:demo`, real ANSI output typed out line by line. | Forge terminal shot: warden turns an attack into a ward. |
 | `terminal-planted-gap.mp4` | 11.7 s | 1920x1080 h264 yuv420p 30/1 fps, 0.3 MB | `npm run pbt:planted-gap`, real ANSI output typed out line by line. | Property-test shot: planted gap is caught. |
 | `story-1-attack.png` | n/a | 0.2 MB | Story step 1, the attack. | Forge story, opening. |

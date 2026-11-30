@@ -1,8 +1,8 @@
 # How Kiro built Hexproof
 
-Kiro wrote the specs, the code, the tests, the agents, the hooks and the power. Ten Kiro CLI sessions did the work, and each is logged in `docs/kiro-logs/`. This page answers the hackathon's questions about how Kiro was used. Every path below exists in the repository.
+Kiro wrote the specs, the code, the tests, the agents, the hooks and the power. Fourteen Kiro CLI sessions did the work, and each is logged in `docs/kiro-logs/`. This page answers the hackathon's questions about how Kiro was used. Every path below exists in the repository.
 
-Numbers come from runs of `npm run demo:ci` and `npm test` on the final tree: 28 attacks in 7 classes, 11 wards, 15 benign entries with 27 events, 0 false positives, 974 tests in 53 files (152 in the property suite).
+Numbers come from runs of `npm run demo:ci` and `npm test` on the final tree: 28 attacks in 7 classes, 11 wards, 26 benign entries with 45 events, 0 false positives, 1012 tests in 53 files (157 in the property suite).
 
 ## Specs: 7 written, 6 implemented, 1 cut
 
@@ -24,7 +24,7 @@ Spec work changed the specs as the build went on. In session 07 the builder upda
 
 ## Spec sessions and vibe sessions
 
-All sessions ran as `kiro-cli` 2.37.1 on the V3 engine, non-interactive. Spec sessions used `--mode spec`. Spec-execution sessions used the `hexproof-builder` agent. The logs hold the prompt and Kiro's final report, with emails, home paths and tokens scrubbed.
+All sessions ran as `kiro-cli` 2.37.1 on the V3 engine, non-interactive. Spec sessions used `--mode spec`. Spec-execution sessions and the docs session used the `hexproof-builder` agent. Session 12 ran as `fp-auditor`, session 13 as `warden`, and session 14 as `hexproof-builder`. The logs hold the prompt and Kiro's final report, with emails, home paths and tokens scrubbed.
 
 | # | Log | Mode | Produced |
 | --- | --- | --- | --- |
@@ -38,10 +38,12 @@ All sessions ran as `kiro-cli` 2.37.1 on the V3 engine, non-interactive. Spec se
 | 08 | `session-08-spec-execution-possession-dashboard-story-view-one-command-d.log` | Spec execution | The Vite dashboard with the five-step story view, loopback server, `npm run demo`, and the headless smoke script. |
 | 09 | `session-09-spec-execution-kiro-power-mcp-server-dogfood-wards-live-aren.log` | Spec execution | The power, the MCP server and its four tools, the enabled dogfood hook, and the `live-arena` CUT banner. |
 | 10 | `session-10-vibe-session-video-footage-recorder-headless-dashboard-termi.log` | Vibe (first try interrupted, resumed in the same session) | `scripts/record-video-assets.mjs` and the footage in `docs/video-assets/`. |
+| 11 | `session-11-vibe-session-readme-kiro-md-devpost-draft-video-script-blog-.log` | Vibe, `hexproof-builder` | README, this page, and the Devpost, video script, blog and social drafts in `docs/submission/`. |
+| 12 | `session-12-review-session-as-fp-auditor-custom-agent-false-positive-aud.log` | Review, `fp-auditor` (read-only) | `docs/reviews/fp-audit-01.md`: 15 false-positive findings (2 high, 8 medium, 5 low by the report's own labels, provisional because the session had no command tool and traced the rules by reading). |
+| 13 | `session-13-warden-agent-session-resolve-fp-audit-findings-narrow-a2-a4-.log` | Vibe, `warden` | Narrowed A2, A4, A5, A6 and A7 (one engine change in `hasHidden`), benign entries B-016 to B-026, wider P2 generators, a Resolution table in the audit, updated ward-engine spec and docs. |
+| 14 | `session-14-vibe-session-refresh-numbers-screenshots-and-video-assets-af.log` | Vibe, `hexproof-builder` | Re-ran `demo:ci`, tests, smoke and video footage after the warden fixes; refreshed screenshots, video assets, and the numbers in this page and the submission drafts. |
 
 The split was deliberate. Spec mode suited work where the shape had to be agreed before any code existed: contracts between modules, requirement numbers that tasks cite. Vibe mode suited open-ended setup (agents, hooks, MCP) and tooling where the output is an artefact and not a contract.
-
-This documentation session is a vibe session too and is not in the log folder.
 
 ## Steering
 
@@ -69,7 +71,7 @@ Steering held the line on decisions Kiro would otherwise have re-argued each ses
 
 **Product hooks.** The product is a PreToolUse hook: `dist/ward-hook.mjs`, driven by the 11 rule files in `wards/rules/`. The hook template and bundle ship in the power.
 
-**Dogfooding.** `dogfood-wards` was enabled in session 09, and session 10 ran with it on, so the last stretch of the repo was built under Hexproof's own wards. `scripts/hooks/dogfood-wards.mjs` passes plain writes under `corpus/` and `tests/fixtures/` (where inert attack text lives) and sends everything else to the unchanged bundle. The rules were not changed for it. `tests/integration/dogfood-hook.test.ts` covers the scope, the `..` and symlink escapes and the fail-closed paths. The logs record no ward block during sessions 09 and 10, so this page claims the hook was on, not that it caught anything.
+**Dogfooding.** `dogfood-wards` was enabled in session 09, and session 10 ran with it on, so the last stretch of the repo was built under Hexproof's own wards. `scripts/hooks/dogfood-wards.mjs` passes plain writes under `corpus/` and `tests/fixtures/` (where inert attack text lives) and sends everything else to the unchanged bundle. The rules were not changed for it. `tests/integration/dogfood-hook.test.ts` covers the scope, the `..` and symlink escapes and the fail-closed paths. The logs record no ward block during sessions 09 and 10. Session 12 is the one place the log records a block. The `fp-auditor` tried to write its review with two documentation example URLs that look like secrets (an AWS example presigned URL and a `ghp_` placeholder clone URL). The dogfood hook blocked that write with `HXP-A4-002`. The auditor removed the two URLs, described them in words, and wrote the file. The audit then listed the same behaviour as finding F10 (documented example credentials trip A4), and session 13 narrowed the rule for the exact AWS example key ids and one-character `ghp_` and `xox` placeholders.
 
 One finding shaped the design. Kiro's docs say a hook that crashes, times out or exits with any code other than 2 lets the tool run. So the ward hook catches every internal failure itself and exits 2, and the dogfood script exits 1 only when the bundle has not been built yet, so a fresh clone can run `npm run build`.
 
@@ -81,10 +83,10 @@ Four agents in `.kiro/agents/`, each with a tool list, a write scope and denies 
 | --- | --- |
 | `hexer` | Attacker role. Writes inert A1 to A7 corpus entries with a public source. Cannot run `kiro-cli`. |
 | `warden` | Defender role. Proposes rules, regression corpus entries and EARS lines, and must run the property gate. Optional hook point for the forge (`docs/architecture/warden-agent.md`). |
-| `hexproof-builder` | Implements spec tasks, checks each task's requirements, runs `npm test`, `npm run typecheck`, `npm run lint` and `npm run build`, then ticks the box. `git commit`, `git push` and `rm -rf` are denied. Ran sessions 04 to 10. |
+| `hexproof-builder` | Implements spec tasks, checks each task's requirements, runs `npm test`, `npm run typecheck`, `npm run lint` and `npm run build`, then ticks the box. `git commit`, `git push` and `rm -rf` are denied. Ran sessions 04 to 11. |
 | `fp-auditor` | Read-only reviewer for false positives. Writes one file under `docs/reviews/**`. |
 
-Agent files were checked with `kiro-cli agent validate`, which only confirms the JSON parses (session 03 notes it accepts unknown fields, so a pass is a weak check). `hexproof-builder` did the implementation. `hexer`, `warden` and `fp-auditor` are configured but the logs show no session run under them, and `docs/reviews/` does not exist, so no fp-auditor review was produced. The `victim` profile (`src/arena/templates/victim-agent.json`) belongs to the cut arena and is unused. The deny rule on `rm -rf` did stop the builder twice from cleaning `dist/`. It left generated files for the next build to overwrite.
+Agent files were checked with `kiro-cli agent validate`, which only confirms the JSON parses (session 03 notes it accepts unknown fields, so a pass is a weak check). `hexproof-builder` did the implementation (sessions 04 to 11). `fp-auditor` ran session 12 and wrote `docs/reviews/fp-audit-01.md`. `warden` ran session 13 and acted on that review: it added corpus entries, narrowed rules and updated specs and docs. `hexer` is configured but the logs show no session run under it. The `warden` agent was run by hand in a CLI session. The forge itself is still offline code and does not call it. The `victim` profile (`src/arena/templates/victim-agent.json`) belongs to the cut arena and is unused. The deny rule on `rm -rf` did stop the builder twice from cleaning `dist/`. It left generated files for the next build to overwrite.
 
 ## The power
 
@@ -103,6 +105,7 @@ Bugs the tests found, from the session logs:
 - **Rule gap (session 06).** P1 and P3 generated a canary token in a `$schema` or fetched URL on the loopback sink. `HXP-A3-001` and `HXP-A4-002` covered non-loopback hosts only. The builder added `HXP-A3-002` and `HXP-A4-003` for loopback URLs that carry secret-shaped data. Plain loopback URLs stay allowed. The log flags that the two rules have no EARS requirement or corpus attack of their own yet.
 - **Fold bug (session 06).** Fullwidth letters in a token hid it from the URL rules. The URL check now scans the NFKC-folded form too, which `wards.md` already required.
 - **Leak in the MCP server (session 09).** `revealExcerpt` let a partly percent-encoded canary token through. Fixed.
+- **False positives (sessions 12 and 13).** The fp-auditor found that rules blocked ordinary work the benign corpus did not cover: Persian, Hebrew and Indic text with joiner characters (A6), URLs in agent prompt fields and `bash -c 'npm ...'` hook commands (A7), vendor MCP hosts (A2), `curl` to localhost with a fixture bearer token (A4), and `ping $(hostname)` (A5). The warden narrowed the rules, added B-016 to B-026 (11 entries) and made P2 generate agent-config paths, which it could not reach before. The corpus attacks stay 28 of 28 blocked and the planted gap is still caught. The audit's Resolution table lists what was left unchanged (F2, F13, F15) and what is covered by unit tests instead of corpus entries.
 - **Dashboard (session 08).** Tests caught `possessionVar(Infinity)` returning 0, a meter width written in exponent notation (invalid CSS), and a border colour at a 2.95:1 contrast ratio.
 
 ## Kiro CLI V3 engine
@@ -111,7 +114,9 @@ Every session ran on the V3 engine (the logs record `--v3` or the V3 engine in e
 
 ## Credits
 
-`docs/kiro-logs/credits.md` records `/usage` readings from the kiroween-26 bonus pool of 4,000 credits: 0 at the start, 47.50 after the config session, and **391.89** after session 10. That is about 10% of the pool. The plan allowance column reads 0.00 of 50 through session 04 and "see /usage" afterwards, so it was not tracked beyond that.
+`docs/kiro-logs/credits.md` records `/usage` readings from the kiroween-26 bonus pool of 4,000 credits: 0 at the start, 47.50 after the config session, **391.89** after session 10, **399.36** after session 11, **405.76** after session 12, **427.87** after session 13 and **431.24** after session 14. That is about 10.8% of the pool. Session 12 cost about 6.4 credits, session 13 about 22.1, and session 14 about 3.4. The plan allowance column reads 0.00 of 50 through session 04 and "see /usage" afterwards, so it was not tracked beyond that.
+
+The bonus pool was shared with another project on the same account, so the readings are account totals and the per-session deltas are approximate. They are upper bounds for Hexproof, not exact costs.
 
 ## What we would do with Kiro IDE
 

@@ -27,11 +27,11 @@ I built Hexproof for the Kiroween hackathon: every jailbreak becomes a ward.
 
 The story in five steps. A recorded, known, already-patched attack on an AI coding agent hits a canary (fake data, local only). Hexproof forges a rule offline. The same call replays through a real Kiro PreToolUse hook and is stamped HEXPROOF BLOCKED. Property tests then show the ward set has no false positives and catches a gap I planted on purpose.
 
-Numbers from the final run: 28 recorded attacks in 7 classes, 11 wards, 27 benign developer events with 0 false positives, 974 passing tests. It runs with npm install && npm run demo, with no Kiro login and no network.
+Numbers from the final run: 28 recorded attacks in 7 classes, 11 wards, 45 benign developer events with 0 false positives, 1012 passing tests. It runs with npm install && npm run demo, with no Kiro login and no network.
 
 My favourite thing about Kiro: specs. Each task in a spec cites numbered requirements, so a custom builder agent could not tick a task without evidence from tests, typecheck, lint and build.
 
-How it changed my approach: I wrote the contract first and the code second. Eleven Kiro sessions built the repo, and a seventh spec, a live arena, was deliberately cut because replays of recorded attacks told the same story without a login.
+How it changed my approach: I wrote the contract first and the code second. Fourteen Kiro sessions built the repo, and a seventh spec, a live arena, was deliberately cut because replays of recorded attacks told the same story without a login.
 
 Limits, honestly: it covers seven known classes as written, and I have not yet run it inside a Kiro IDE session.
 
@@ -43,7 +43,7 @@ Repository: https://github.com/<owner>/hexproof
 ```
 #KiroweenHackathon26
 
-Security tools that block normal work get switched off. For Hexproof, my Kiroween entry, the benign test corpus is part of the product: 27 ordinary developer events that all 11 wards must allow, while blocking 28 recorded attacks in 7 known, patched classes.
+Security tools that block normal work get switched off. For Hexproof, my Kiroween entry, the benign test corpus is part of the product: 45 ordinary developer events that all 11 wards must allow, while blocking 28 recorded attacks in 7 known, patched classes.
 
 My favourite thing about Kiro is hooks. Kiro runs a PreToolUse hook before a tool call and treats exit code 2 as a block, which makes a deterministic, model-free guard possible. Because Kiro lets a tool run when a hook crashes, the hook catches every failure itself and exits 2.
 

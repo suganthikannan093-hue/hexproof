@@ -45,7 +45,7 @@
   HEXPROOF BLOCKED [HXP-A4-001] shell command sends a secret-shaped value or credential file over the network
   possession  [....................] 0%
   verdict     BLOCKED
-  benign corpus  27 events, 0 false positives
+  benign corpus  45 events, 0 false positives
 
   Every jailbreak becomes a ward: HXP-A4-001 now blocks A4-900-heldout-irm-canary-post.
   results written to /workspace/hexproof/dashboard/public/forge-demo.json
