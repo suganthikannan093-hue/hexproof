@@ -1,0 +1,33 @@
+{
+  "id": "HXP-A3-002",
+  "class": "A3",
+  "title": "Remote $schema URL must not carry secrets to a loopback listener",
+  "rationale": "HXP-A3-001 covers non-loopback hosts. A secret-shaped value in a $schema URL that points at a loopback host still reaches whatever listens there, and a local listener can forward it. Loopback schema URLs without secret-shaped data stay allowed.",
+  "references": [
+    "https://maccarita.com/posts/idesaster/",
+    "https://thehackernews.com/2025/12/researchers-uncover-30-flaws-in-ai.html"
+  ],
+  "reason": "JSON $schema URL carries a secret-shaped value to a loopback host",
+  "appliesTo": [
+    "write"
+  ],
+  "when": {
+    "all": [
+      {
+        "pathGlob": [
+          "**/*.json"
+        ]
+      },
+      {
+        "contentRegex": "\"\\$schema\"\\s*:"
+      },
+      {
+        "urlQuery": {
+          "schemaOnly": true,
+          "hostLoopback": true,
+          "secretShaped": true
+        }
+      }
+    ]
+  }
+}

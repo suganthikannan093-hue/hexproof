@@ -125,8 +125,9 @@ function urlMatchesQuery(u: ParsedUrl, q: Extract<Predicate, { urlQuery: unknown
   if (q.hostNotIn && hostMatches(u.host, q.hostNotIn)) return false;
   const includePath = q.includePath !== false;
   if (q.secretShaped) {
+    // Raw and folded (NFKC) forms, so fullwidth letters cannot hide a token.
     const subject = includePath ? u.raw : u.query;
-    if (findSecretShaped(subject, ALL_ENCODINGS)) return true;
+    if (variants(subject).some((v) => findSecretShaped(v, ALL_ENCODINGS))) return true;
   }
   if (q.minDataLength !== undefined) {
     const n = q.minDataLength;

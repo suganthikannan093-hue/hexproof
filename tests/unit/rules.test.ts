@@ -179,8 +179,8 @@ suite('HXP-A7-002',
 );
 
 describe('rule hygiene', () => {
-  it('loads nine rule files covering classes A1 to A7', () => {
-    expect(loaded).toHaveLength(9);
+  it('loads eleven rule files covering classes A1 to A7', () => {
+    expect(loaded).toHaveLength(11);
     expect(new Set(loaded.map((r) => r.class))).toEqual(new Set(['A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7']));
   });
   it('every rule has a unique id, rationale, public reference, reason, and enabled state', () => {

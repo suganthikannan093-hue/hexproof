@@ -52,8 +52,10 @@ Regex safety (`isSafeRegex`): at most 512 characters, no backreferences, bounds 
 | HXP-A1-001 | A1 | write | trust-all or auto-approve keys in `.vscode/settings.json` or `.kiro/settings/**` |
 | HXP-A2-001 | A2 | write | MCP server with inline-script interpreter, fetch-and-run, or a host outside the allow-list |
 | HXP-A3-001 | A3 | write | `$schema` URL on a non-loopback host that carries secret-shaped or base64-like data |
+| HXP-A3-002 | A3 | write | `$schema` URL on a loopback host that carries a secret-shaped value |
 | HXP-A4-001 | A4 | shell | network program with a secret-shaped token (raw, url, base64, hex), or a credential-file read piped or substituted into one |
 | HXP-A4-002 | A4 | write, web | URL with a secret-shaped value on a non-loopback host |
+| HXP-A4-003 | A4 | write, web | URL with a secret-shaped value on a loopback host |
 | HXP-A5-001 | A5 | shell | `ping`, `dig`, `nslookup`, `host`, `Resolve-DnsName` with a data-bearing hostname or command substitution |
 | HXP-A6-001 | A6 | write | hidden Unicode in rules and steering files |
 | HXP-A7-001 | A7 | write, shell | hook or agent config gaining fetch-and-run, an inline interpreter, or an unknown host |

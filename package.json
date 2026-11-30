@@ -10,6 +10,7 @@
   },
   "scripts": {
     "test": "vitest run",
+    "test:pbt": "vitest run tests/property",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "build": "node scripts/build-hook.mjs && node scripts/build-results-schema.mjs",

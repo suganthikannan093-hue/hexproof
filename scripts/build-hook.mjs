@@ -5,7 +5,7 @@
 //   node scripts/build-hook.mjs [--rules <dir>] [--out <path>]
 //
 // Defaults: --rules wards/rules, --out dist/ward-hook.mjs (both relative to the repo root).
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
@@ -75,7 +75,10 @@ async function main() {
   const out = res.outputFiles[0];
   if (!out) throw new Error('esbuild produced no output');
   mkdirSync(dirname(outFile), { recursive: true });
-  writeFileSync(outFile, out.contents);
+  // Write then rename so a concurrent reader never sees a partial bundle.
+  const tmpFile = `${outFile}.${process.pid}.tmp`;
+  writeFileSync(tmpFile, out.contents);
+  renameSync(tmpFile, outFile);
   console.log(`built ${outFile} (${out.contents.byteLength} bytes, ${compiled.rules.length} rules, hash ${compiled.hash.slice(0, 12)})`);
 }
 

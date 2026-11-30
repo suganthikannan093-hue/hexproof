@@ -5,5 +5,6 @@ export default defineConfig({
     include: ['tests/**/*.test.ts'],
     environment: 'node',
     testTimeout: 30000,
+    globalSetup: ['tests/property/global-setup.ts'],
   },
 });
