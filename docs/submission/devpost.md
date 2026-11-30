@@ -96,4 +96,4 @@ Kiro built it across fourteen CLI sessions on the V3 engine. Spec sessions wrote
 | Credits (431.24 of the 4,000 bonus pool after session 14; the pool was shared with another project on the same account, so per-session deltas are approximate) | `/usage` ledger | `docs/kiro-logs/credits.md` |
 | Cut scope documented | Spec marked CUT | `.kiro/specs/live-arena/requirements.md` |
 
-Links: repository `https://github.com/<owner>/hexproof` (placeholder until the owner approves a public repo). Demo video: to be added.
+Links: repository `https://github.com/suganthikannan093-hue/hexproof`. Demo video: to be added.

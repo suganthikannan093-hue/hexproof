@@ -1,19 +1,19 @@
 # Social drafts
 
-DRAFT, not posted. Written for the Kiroween 2026 hackathon. Every variant starts with the hashtag. The GitHub link is a placeholder until the owner approves a public repo.
+DRAFT, not posted. Written for the Kiroween 2026 hackathon. Every variant starts with the hashtag.
 
 ## X (under 280 characters)
 
 ### X-1
 
 ```
-#KiroweenHackathon26 Hexproof: every jailbreak becomes a ward. A known attack hits the canary, a ward is forged offline, the same call gets HEXPROOF BLOCKED. Favourite Kiro bit: spec tasks tied to requirements. It made "done" mean evidence. https://github.com/<owner>/hexproof
+#KiroweenHackathon26 Hexproof: every jailbreak becomes a ward. A known attack hits the canary, a ward is forged offline, the same call gets HEXPROOF BLOCKED. Favourite Kiro bit: spec tasks tied to requirements. It made "done" mean evidence. https://github.com/suganthikannan093-hue/hexproof
 ```
 
 ### X-2
 
 ```
-#KiroweenHackathon26 Built Hexproof with Kiro: a deterministic PreToolUse hook that blocks 7 known, patched agent-attack classes. Favourite thing: hooks. I stopped trusting "it works" and let a hook run the tests on every rule change. https://github.com/<owner>/hexproof
+#KiroweenHackathon26 Built Hexproof with Kiro: a deterministic PreToolUse hook that blocks 7 known, patched agent-attack classes. Favourite thing: hooks. I stopped trusting "it works" and let a hook run the tests on every rule change. https://github.com/suganthikannan093-hue/hexproof
 ```
 
 ## LinkedIn
@@ -35,7 +35,7 @@ How it changed my approach: I wrote the contract first and the code second. Four
 
 Limits, honestly: it covers seven known classes as written, and I have not yet run it inside a Kiro IDE session.
 
-Repository: https://github.com/<owner>/hexproof
+Repository: https://github.com/suganthikannan093-hue/hexproof
 ```
 
 ### LinkedIn-2
@@ -51,5 +51,5 @@ It changed how I built: instead of reviewing output afterwards, I put hooks on t
 
 No login or network needed to try it: npm install && npm run demo.
 
-https://github.com/<owner>/hexproof
+https://github.com/suganthikannan093-hue/hexproof
 ```

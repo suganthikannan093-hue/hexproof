@@ -125,7 +125,7 @@ Corpus entries: A1, A2, A3: 3 each. A4: 7. A5, A6, A7: 4 each. The full list is 
 
 [docs/KIRO.md](docs/KIRO.md) (how Kiro built this), [docs/architecture/](docs/architecture/), [docs/property-tests.md](docs/property-tests.md), [docs/kiro-config.md](docs/kiro-config.md), [docs/submission/](docs/submission/).
 
-Repository: `https://github.com/<owner>/hexproof`
+Repository: `https://github.com/suganthikannan093-hue/hexproof`
 
 ## Licence
 

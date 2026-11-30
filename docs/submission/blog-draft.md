@@ -2,7 +2,7 @@
 
 DRAFT, not published. Written for the Kiroween 2026 hackathon.
 
-Repository: `https://github.com/<owner>/hexproof` (placeholder until the owner approves a public repo).
+Repository: `https://github.com/suganthikannan093-hue/hexproof`.
 
 ## The idea
 
