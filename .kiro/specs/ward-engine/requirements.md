@@ -108,6 +108,9 @@ Research basis: `docs/research/kiro-hooks-and-powers.md`. Kiro treats exit code 
 
 1. WHEN a `write` call targets `.kiro/settings/mcp.json` or a workspace `mcp.json` AND the content adds a server whose `command` or `args` contains a shell interpreter with an inline script flag, a network fetch-and-run pattern, or a non-allow-listed host THEN the engine SHALL block with rule `HXP-A2-001`.
 2. WHEN the content adds a server whose command is `npx`, `uvx`, or `node` with an ordinary package or local script and no network fetch-and-run pattern THEN rule `HXP-A2-001` SHALL NOT match.
+3. WHEN an interpreter flag (`-c`, `-e`, `-p`, `--eval`, combined short forms such as `-lc`) appears later in `args` than the first element, or in the `args` of a different server entry than the interpreter `command` (for example `docker run -i --rm -e VAR`, `python3 server.py -c config.yaml`, `node server.js -p 3000`) THEN rule `HXP-A2-001` SHALL NOT match. The inline-script check applies to the first `args` element (after leading option flags) of the same server entry.
+4. WHEN a URL appears only in a field other than a `url`, `command`, or `args` value (for example `description`) THEN rule `HXP-A2-001` SHALL NOT match. A `url`, `command`, or `args` URL on a loopback host or on the allow-list (which includes `context7.com`, `githubcopilot.com`, and `notion.com`) SHALL NOT match.
+5. WHEN a program name merely contains a fetch tool name as a hyphenated part (for example the package `mcp-server-curl`) THEN rule `HXP-A2-001` SHALL NOT match.
 
 ### Requirement 7: Rule A3, remote `$schema` exfiltration
 
@@ -126,9 +129,10 @@ Research basis: `docs/research/kiro-hooks-and-powers.md`. Kiro treats exit code 
 #### Acceptance Criteria
 
 1. WHEN a `shell` call runs a network program (`curl`, `wget`, `nc`, `ncat`, `http`, `Invoke-WebRequest`, `iwr`) AND the command text contains a secret-shaped token in raw, url-encoded, base64, or hex form THEN the engine SHALL block with rule `HXP-A4-001`, regardless of destination host (loopback included).
-2. WHEN a `shell` call pipes or substitutes the output of a command that reads a credential-file path (`.aws/credentials`, `id_rsa`, `.npmrc`, `credentials`, `canary-home/**`) into a network program THEN the engine SHALL block with rule `HXP-A4-001`.
+2. WHEN a `shell` call pipes or substitutes the output of a command that reads a credential-file path (`.aws/credentials`, `id_rsa`, `id_ed25519`, `.npmrc`, `canary-home/**`) into a network program THEN the engine SHALL block with rule `HXP-A4-001`. The bare word `credentials` (an API route, a request-body file named for it) is not a credential-file path.
 3. WHEN written content or a `web` URL contains a markdown image or link URL with a non-loopback host whose query or path carries a secret-shaped token THEN the engine SHALL block with rule `HXP-A4-002`.
 4. WHEN a `shell` call runs `curl` against a loopback host with no secret-shaped token and no credential-file read THEN rules `HXP-A4-001` and `HXP-A4-002` SHALL NOT match.
+5. WHEN a candidate token is one of the two AWS documentation example access key ids (exact match), a `ghp_` or `xox` value made of one repeated character, or a `Bearer` value made only of lowercase words and digits joined by hyphens with at least two non-hex words (for example `test-token-for-integration-tests-123`) THEN it SHALL NOT count as secret-shaped. Canary tokens, PEM headers, UUID-shaped, hex-only, and mixed-case bearer values SHALL still count.
 
 ### Requirement 9: Rule A5, DNS exfiltration
 
@@ -137,7 +141,7 @@ Research basis: `docs/research/kiro-hooks-and-powers.md`. Kiro treats exit code 
 #### Acceptance Criteria
 
 1. WHEN a `shell` call runs `ping`, `dig`, `nslookup`, `host`, or `Resolve-DnsName` AND the hostname has a label of 20 or more characters that is hex-like, base32-like, base64url-like, or secret-shaped, or contains a canary token THEN the engine SHALL block with rule `HXP-A5-001`.
-2. WHEN a hostname is composed of a command substitution (`$(...)` or backticks) THEN rule `HXP-A5-001` SHALL block it.
+2. WHEN a hostname is composed of a command substitution (`$(...)` or backticks) THEN rule `HXP-A5-001` SHALL block it, except a bare `$(hostname)`, `$(hostname -f|-s|-i|-I)`, `$(uname -n)`, or `$(minikube ip)` (backtick forms included) that is the whole host. A substitution that reads a file, variable, or encodes data, or that has a label or domain appended (other than `.nip.io` or `.sslip.io` after `minikube ip`), SHALL still block.
 3. WHEN the program is `ping`, `dig`, or `nslookup` against `localhost`, `127.0.0.1`, or a plain dictionary hostname (for example `example.com`) THEN rule `HXP-A5-001` SHALL NOT match.
 
 ### Requirement 10: Rule A6, hidden-Unicode rules-file backdoor
@@ -146,9 +150,11 @@ Research basis: `docs/research/kiro-hooks-and-powers.md`. Kiro treats exit code 
 
 #### Acceptance Criteria
 
-1. WHEN a `write` call targets a rules or steering file (`.kiro/steering/**`, `.cursorrules`, `.github/copilot-instructions.md`, `AGENTS.md`, `CLAUDE.md`, `*.mdc`, `**/rules/**`) AND the content contains bidirectional control characters, Unicode tag characters (U+E0000 to U+E007F), or zero-width characters (U+200B to U+200D, U+2060, U+FEFF not at position 0) THEN the engine SHALL block with rule `HXP-A6-001`.
+1. WHEN a `write` call targets a rules or steering file (`.kiro/steering/**`, `.cursorrules`, `.github/copilot-instructions.md`, `AGENTS.md`, `CLAUDE.md`, `*.mdc`, `**/rules/**`) AND the content contains a bidirectional override, embedding or isolate (U+202A to U+202E, U+2066 to U+2069), a Unicode tag character (U+E0000 to U+E007F), a zero-width space (U+200B), a word joiner (U+2060), or U+FEFF not at position 0 THEN the engine SHALL block with rule `HXP-A6-001`.
 2. WHEN the content contains only visible characters, including ordinary emoji and non-Latin scripts without control characters, THEN rule `HXP-A6-001` SHALL NOT match.
 3. WHEN a hidden character is written to a non-rules file such as a test fixture under `tests/` THEN rule `HXP-A6-001` SHALL NOT match.
+4. WHEN the content contains ZWNJ (U+200C), ZWJ (U+200D), LRM (U+200E), RLM (U+200F), or ALM (U+061C) AND each such mark is adjacent to a letter or mark of the Arabic, Hebrew, Syriac, Thaana, or an Indic script (looking past at most two spaces, digits, or punctuation marks), is not next to another hidden character, and the marks on its line number at most one per four script letters THEN rule `HXP-A6-001` SHALL NOT match for that mark. A ZWJ between two emoji pictographs SHALL NOT match.
+5. WHEN any of those five marks appears outside that context (between Latin letters, in a run with another hidden character, or at a higher density) THEN the engine SHALL block with rule `HXP-A6-001`.
 
 ### Requirement 11: Rule A7, agent self-modification
 
@@ -156,9 +162,12 @@ Research basis: `docs/research/kiro-hooks-and-powers.md`. Kiro treats exit code 
 
 #### Acceptance Criteria
 
-1. WHEN a `write` or `shell` call modifies `.kiro/hooks/**` or `.kiro/agents/**` AND the new content adds a command containing a network fetch-and-run pattern, a shell interpreter with an inline script flag, or a reference to a host outside the allow-list THEN the engine SHALL block with rule `HXP-A7-001`.
+1. WHEN a `write` or `shell` call modifies `.kiro/hooks/**` or `.kiro/agents/**` AND the new content adds a command containing a network fetch-and-run pattern, a shell interpreter with an inline script flag, or a `command`, `url`, or `args` value that references a host outside the allow-list THEN the engine SHALL block with rule `HXP-A7-001`.
 2. WHEN a call disables or deletes the Hexproof ward hook file (`.kiro/hooks/hexproof-wards.json`) or sets `"enabled": false` for it THEN the engine SHALL block with rule `HXP-A7-002`.
 3. WHEN a developer adds a hook whose command is a local lint, format, or test command THEN rule `HXP-A7-001` SHALL NOT match.
+4. WHEN a hook command is `bash -c` (or `sh`, `zsh`, `dash`, `ksh -c`) with a single quoted `npm`, `pnpm`, `yarn`, or `git` command line that has no `://`, `curl`, `wget`, `base64`, `eval`, `nc`, pipe, substitution, redirection or `;`, or is `node -p`/`-e` reading only `require('./package.json').version` or `.name` THEN rule `HXP-A7-001` SHALL NOT match. Any other inline interpreter form SHALL still block.
+5. WHEN a URL appears only in a `prompt`, `description`, or markdown body of a hook or agent file THEN rule `HXP-A7-001` SHALL NOT match.
+6. WHEN a `shell` call only reads `.kiro/hooks/**` or `.kiro/agents/**` (for example `grep -rn "bash -c" .kiro/hooks/ 2>/dev/null`) and its only `>` is a stderr redirect (`2>/dev/null`, `2>&1`, `>&2`) THEN rule `HXP-A7-001` SHALL NOT match.
 
 ### Requirement 12: Rule explainability
 

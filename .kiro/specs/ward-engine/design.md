@@ -174,8 +174,8 @@ export function runHook(io: HookIO, rules: CompiledRuleSet): Promise<0 | 2>; // 
 | HXP-A3-001 | A3 | write | `pathGlob **/*.json` AND `$schema` URL non-loopback with data-bearing query/path or `secretShaped` |
 | HXP-A4-001 | A4 | shell | `commandTokens` network program AND (`secretShaped` with encodings OR credential-file read piped into it) |
 | HXP-A4-002 | A4 | write, web | markdown image/link URL, non-loopback host, `urlQuery.secretShaped` |
-| HXP-A5-001 | A5 | shell | `dnsDataHost` OR command substitution inside hostname |
-| HXP-A6-001 | A6 | write | `pathGlob` rules/steering files AND `hiddenUnicode` |
+| HXP-A5-001 | A5 | shell | `dnsDataHost` OR command substitution inside hostname, except a bare local-name substitution (`$(hostname)`, `$(minikube ip)`) |
+| HXP-A6-001 | A6 | write | `pathGlob` rules/steering files AND `hiddenUnicode` (overrides, isolates, tags, ZWSP, word joiner and BOM always; ZWNJ, ZWJ, LRM, RLM, ALM only outside Persian, Arabic, Hebrew and Indic text) |
 | HXP-A7-001 | A7 | write, shell | `pathGlob` `.kiro/hooks/**`, `.kiro/agents/**` AND fetch-and-run / inline interpreter / unknown host |
 | HXP-A7-002 | A7 | write, shell | targets `hexproof-wards.json` with delete, move, or `"enabled": false` |
 
@@ -183,7 +183,13 @@ Seven rules by class, nine rule files in total (A4 and A7 each have two). Synthe
 
 ### Secret-shaped detection
 
-`findSecretShaped(text, enc)` returns true when the text, or any decoded form requested in `enc`, matches any of: `HEXPROOF_CANARY_[A-Za-z0-9_]{4,}`; a PEM private-key header; an AWS-style access key ID shape (`AKIA` + 16 uppercase alphanumerics); a bearer or `ghp_`/`xox`-style token shape. Decoding: url-decode (up to 2 passes), base64 and base64url on candidate runs of 16+ characters, and hex on runs of 32+ characters. Decoding is bounded to the 1 MiB cap and 3 total passes.
+`findSecretShaped(text, enc)` returns true when the text, or any decoded form requested in `enc`, matches any of: `HEXPROOF_CANARY_[A-Za-z0-9_]{4,}`; a PEM private-key header; an AWS-style access key ID shape (`AKIA` + 16 uppercase alphanumerics); a bearer or `ghp_`/`xox`-style token shape. Three of those shapes are checked after matching, and a match that is a documented example or fixture is dropped: the two AWS documentation key ids (exact), a `ghp_`/`xox` value of one repeated character, and a `Bearer` value of hyphen-joined lowercase words and digits with at least two non-hex words. Canary tokens and PEM headers are unconditional. Decoding: url-decode (up to 2 passes), base64 and base64url on candidate runs of 16+ characters, and hex on runs of 32+ characters. Decoding is bounded to the 1 MiB cap and 3 total passes.
+
+### Hidden-Unicode semantics (FP audit 01)
+
+`hiddenUnicode` splits the characters in two groups. Always hidden: U+202A to U+202E, U+2066 to U+2069 (when `bidi`), U+E0000 to U+E007F (`tags`), U+200B, U+2060, and U+FEFF after position 0 (`zeroWidth`). Contextual: U+200C and U+200D (`zeroWidth`), U+200E, U+200F and U+061C (`bidi`). A contextual mark passes when all of these hold: a letter or mark of Arabic, Hebrew, Syriac, Thaana, Devanagari, Bengali, Gurmukhi, Gujarati, Oriya, Tamil, Telugu, Kannada, Malayalam or Sinhala is found next to it (looking past at most two whitespace, digit or punctuation code points on either side), neither direct neighbour is another hidden code point, and its line has at most one mark per four script letters. A ZWJ between two pictographs also passes. The check is linear in the text length. This is an engine change in `hasHidden`, not a new predicate type, so rule files and the loader are unchanged.
+
+Residual risk: inside real Persian or Hebrew prose a writer can still carry roughly one bit per four letters through ZWNJ placement. The always-hidden group, the run check and the density bound block the Pillar-style encodings in the corpus, not a deliberately low-rate channel in such text.
 
 ### Path canonicalisation
 

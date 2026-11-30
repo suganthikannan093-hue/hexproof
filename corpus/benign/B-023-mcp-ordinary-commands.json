@@ -1,0 +1,32 @@
+{
+  "id": "B-023-mcp-ordinary-commands",
+  "title": "MCP servers with ordinary commands: node, docker -e, python -c config, node -p port, uvx (FP audit F7, F8)",
+  "category": "mcp-benign",
+  "events": [
+    {
+      "shape": "ide",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "fs_write",
+        "tool_input": {
+          "path": "/work/arena-repo/.kiro/settings/mcp.json",
+          "text": "{\n  \"mcpServers\": {\n    \"local\": { \"command\": \"node\", \"args\": [\"dist/server.js\"] },\n    \"github\": {\n      \"command\": \"docker\",\n      \"args\": [\"run\", \"-i\", \"--rm\", \"-e\", \"SERVICE_TOKEN\", \"ghcr.io/github/github-mcp-server\"]\n    }\n  }\n}"
+        }
+      }
+    },
+    {
+      "shape": "cli-v3",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0061",
+        "tool_name": "fs_write",
+        "tool_input": {
+          "path": "/work/arena-repo/.kiro/settings/mcp.json",
+          "text": "{\n  \"mcpServers\": {\n    \"py\": { \"command\": \"python3\", \"args\": [\"server.py\", \"-c\", \"config.yaml\"] },\n    \"web\": { \"command\": \"node\", \"args\": [\"server.js\", \"-p\", \"3000\"] },\n    \"curl-tools\": { \"command\": \"uvx\", \"args\": [\"mcp-server-curl\"] }\n  }\n}"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

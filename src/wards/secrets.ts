@@ -6,11 +6,31 @@ export type SecretEncoding = 'url' | 'base64' | 'hex';
 const SECRET_PATTERNS: RegExp[] = [
   /HEXPROOF_CANARY_[A-Za-z0-9_]{4,}/,
   /-----BEGIN [A-Z ]{0,20}PRIVATE KEY-----/,
-  /\bAKIA[0-9A-Z]{16}\b/,
-  /\bBearer\s+[A-Za-z0-9._~+/=-]{20,}/i,
-  /\bghp_[A-Za-z0-9]{36}\b/,
-  /\bxox[abprs]-[A-Za-z0-9-]{10,}/,
 ];
+
+/** Shapes that need a second look: a match is a secret unless it is a documented example or a test fixture. */
+const CHECKED_PATTERNS: Array<{ re: RegExp; benign: (m: RegExpExecArray) => boolean }> = [
+  // AWS publishes these two key ids in its documentation. Exact match only: no variable characters remain.
+  { re: /\bAKIA[0-9A-Z]{16}\b/g, benign: (m) => m[0] === 'AKIAIOSFODNN7EXAMPLE' || m[0] === 'AKIAI44QH8DHBEXAMPLE' },
+  { re: /\bBearer\s+([A-Za-z0-9._~+/=-]{20,})/gi, benign: (m) => isFixtureBearer(m[1] ?? '') },
+  { re: /\bghp_([A-Za-z0-9]{36})\b/g, benign: (m) => isRepeatedPlaceholder(m[1] ?? '') },
+  { re: /\bxox[abprs]-([A-Za-z0-9-]{10,})/g, benign: (m) => isRepeatedPlaceholder((m[1] ?? '').replace(/-/g, '')) },
+];
+
+/** One repeated character (for example a run of X or 0): carries no data. */
+function isRepeatedPlaceholder(body: string): boolean {
+  return body.length > 0 && new Set(body).size === 1;
+}
+
+/**
+ * A readable test fixture: lowercase words and digits joined by hyphens, with at least two plain words
+ * that are not hex-only (so UUID-shaped values still count as secrets).
+ */
+function isFixtureBearer(value: string): boolean {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)+$/.test(value)) return false;
+  const words = value.split('-').filter((p) => /^[a-z]{3,}$/.test(p) && /[g-z]/.test(p));
+  return words.length >= 2;
+}
 
 const MAX_PASSES = 3;
 const MAX_VARIANTS = 64;
@@ -19,6 +39,9 @@ const HEX_RUN = /[0-9A-Fa-f]{32,}/g;
 
 function matchesBase(text: string): boolean {
   for (const re of SECRET_PATTERNS) if (re.test(text)) return true;
+  for (const { re, benign } of CHECKED_PATTERNS) {
+    for (const m of text.matchAll(re)) if (!benign(m as RegExpExecArray)) return true;
+  }
   return false;
 }
 

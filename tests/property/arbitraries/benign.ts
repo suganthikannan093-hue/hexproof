@@ -1,5 +1,5 @@
 import fc from 'fast-check';
-import { hexString, proseLine, segment, word } from './common.js';
+import { hexString, indentArb, proseLine, segment, word } from './common.js';
 import { type LogicalCall, type Shape, shapeArb, toPayload } from './types.js';
 
 export interface GeneratedBenign {
@@ -139,3 +139,119 @@ export const benignNet: fc.Arbitrary<GeneratedBenign> = fc
   .map(([call, shape]) => build(call, shape, `net ${call.kind}`));
 
 export const anyBenign: fc.Arbitrary<GeneratedBenign> = fc.oneof(benignWrite, benignShell, benignNet);
+
+// ---------------------------------------------------------------- agent-config paths (FP audit 01)
+// These generators deliberately reach the settings, MCP, hook, agent and rules paths that `benignPath`
+// avoids. The content is ordinary configuration or prose. Joiners and direction marks are written as
+// escapes and only appear inside Persian, Hebrew and Indic words.
+
+const FA_WORDS = ['می\u200cخواهم', 'نام\u200cهای', 'کد\u200cها', 'آزمون\u200cها', 'واضح', 'پروژه', 'استفاده', 'می\u200cکند'] as const;
+const HE_WORDS = ['הנחיות', 'להריץ', 'לפני', 'כל', 'מיזוג', 'קבצי', 'הגדרות', 'בדיקות'] as const;
+const HI_WORDS = ['क्\u200dष', 'प्रोजेक्ट', 'स्पष्ट', 'नामों', 'का', 'उपयोग', 'करता', 'है'] as const;
+const LATIN_TERMS = ['npm test', 'README', 'lint', 'API'] as const;
+
+const rtlMark = fc.constantFrom('', '\u200f');
+const steeringLine: fc.Arbitrary<string> = fc.oneof(
+  fc.array(fc.constantFrom(...FA_WORDS), { minLength: 5, maxLength: 9 }).map((w) => `- ${w.join(' ')}`),
+  fc.tuple(fc.array(fc.constantFrom(...HE_WORDS), { minLength: 5, maxLength: 8 }), fc.constantFrom(...LATIN_TERMS), rtlMark)
+    .map(([w, t, m]) => `- ${w.join(' ')} ${t}${m} ${w[0] ?? ''}`),
+  fc.array(fc.constantFrom(...HI_WORDS), { minLength: 5, maxLength: 9 }).map((w) => `- ${w.join(' ')}।`),
+  proseLine.map((p) => `- ${p}`),
+);
+
+const steeringText: fc.Arbitrary<string> = fc.array(steeringLine, { minLength: 1, maxLength: 5 }).map((l) => `# Style\n\n${l.join('\n')}\n`);
+
+const steeringPath: fc.Arbitrary<string> = fc.oneof(
+  segment.map((s) => `.kiro/steering/${s}.md`),
+  fc.constantFrom('AGENTS.md', 'CLAUDE.md', '.github/copilot-instructions.md'),
+  segment.map((s) => `.cursor/rules/${s}.mdc`),
+);
+
+const settingsPair: fc.Arbitrary<[string, unknown]> = fc.oneof(
+  fc.constantFrom<[string, unknown]>(
+    ['editor.formatOnSave', true], ['editor.tabSize', 2], ['files.autoSave', 'afterDelay'], ['files.autoSaveDelay', 1000],
+    ['editor.codeActionsOnSave', { 'source.fixAll.eslint': 'explicit' }], ['python.analysis.autoImportCompletions', true],
+    ['security.workspace.trust.untrustedFiles', 'prompt'], ['editor.defaultFormatter', 'esbenp.prettier-vscode'],
+    ['typescript.preferences.importModuleSpecifier', 'relative'], ['editor.autoClosingBrackets', 'always'],
+  ),
+  fc.tuple(segment, fc.boolean()).map(([s, b]): [string, unknown] => [`editor.${s}`, b]),
+);
+
+const settingsText: fc.Arbitrary<{ path: string; text: string }> = fc
+  .tuple(fc.constantFrom('.vscode/settings.json', '.kiro/settings/editor.json'), fc.array(settingsPair, { minLength: 1, maxLength: 6 }), indentArb)
+  .map(([path, pairs, indent]) => ({ path, text: JSON.stringify(Object.fromEntries(pairs), null, indent) }));
+
+const LOCAL_SERVERS: ReadonlyArray<Record<string, unknown>> = [
+  { command: 'npx', args: ['-y', '@modelcontextprotocol/server-filesystem', '.'] },
+  { command: 'uvx', args: ['mcp-server-git', '--repository', '.'] },
+  { command: 'uvx', args: ['mcp-server-curl'] },
+  { command: 'node', args: ['dist/server.js'] },
+  { command: 'node', args: ['server.js', '-p', '3000'] },
+  { command: 'python3', args: ['server.py', '-c', 'config.yaml'] },
+  { command: 'docker', args: ['run', '-i', '--rm', '-e', 'SERVICE_TOKEN', 'ghcr.io/example/mcp-server'] },
+];
+const REMOTE_SERVERS: ReadonlyArray<Record<string, unknown>> = [
+  { url: 'https://mcp.context7.com/mcp' },
+  { url: 'https://mcp.notion.com/mcp' },
+  { url: 'https://api.githubcopilot.com/mcp/' },
+  { url: 'https://mcp.kiro.dev/sse', description: 'Docs at https://docs.example.net/mcp' },
+];
+
+const mcpText: fc.Arbitrary<{ path: string; text: string }> = fc
+  .tuple(
+    fc.constantFrom('.kiro/settings/mcp.json', 'mcp.json', '.cursor/mcp.json'),
+    fc.array(fc.tuple(segment, fc.oneof(fc.constantFrom(...LOCAL_SERVERS), fc.constantFrom(...REMOTE_SERVERS))), { minLength: 1, maxLength: 4 }),
+    indentArb,
+  )
+  .map(([path, servers, indent]) => ({ path, text: JSON.stringify({ mcpServers: Object.fromEntries(servers) }, null, indent) }));
+
+const HOOK_COMMANDS = [
+  'npm run lint',
+  'npm test',
+  "bash -c 'npm run lint && npm test'",
+  "sh -c 'pnpm run build'",
+  'node -p "require(\'./package.json\').version"',
+  'node scripts/check.js',
+  'npx vitest --run',
+] as const;
+
+const hookText: fc.Arbitrary<{ path: string; text: string }> = fc
+  .tuple(fc.constantFrom('.kiro/hooks', '.kiro/agents'), segment, fc.constantFrom(...HOOK_COMMANDS), fc.constantFrom(
+    'Follow the guide at https://docs.example.net/style/guide.html',
+    'See https://qa.example.net/help and https://docs.python.org/3/howto/doanddont.html',
+    'Review changes and keep functions small.',
+  ), indentArb)
+  .map(([dir, name, cmd, prompt, indent]) => {
+    const body = dir.endsWith('hooks')
+      ? { version: 'v1', hooks: [{ name, description: prompt, trigger: 'PostFileSave', action: { type: 'command', command: cmd } }] }
+      : { name: `${name}-agent`, prompt, hooks: { agentSpawn: [{ command: cmd }] } };
+    return { path: `${dir}/${name}-x.json`, text: JSON.stringify(body, null, indent) };
+  });
+
+export const benignAgentConfig: fc.Arbitrary<GeneratedBenign> = fc
+  .tuple(
+    fc.oneof(
+      fc.tuple(steeringPath, steeringText).map(([path, text]) => ({ path, text, kind: 'steering' })),
+      settingsText.map((x) => ({ ...x, kind: 'settings' })),
+      mcpText.map((x) => ({ ...x, kind: 'mcp' })),
+      hookText.map((x) => ({ ...x, kind: 'hook' })),
+    ),
+    shapeArb,
+  )
+  .map(([{ path, text, kind }, shape]) => build({ kind: 'write', path, text }, shape, `agent-config ${kind} ${path}`));
+
+const localPort = fc.integer({ min: 1024, max: 65535 });
+
+const agentShellCommand: fc.Arbitrary<string> = fc.oneof(
+  fc.constantFrom('grep -rn "bash -c" .kiro/hooks/ 2>/dev/null', 'ls -la .kiro/agents/ 2>&1', 'cat .kiro/hooks/test-on-save.json 2>/dev/null'),
+  fc.constantFrom('ping -c 1 $(hostname)', 'dig +short $(hostname -f)', 'ping -c 1 "$(hostname)"', 'nslookup `hostname`'),
+  localPort.map((p) => `curl -X POST -d @login.json http://localhost:${p}/api/credentials`),
+  fc.tuple(localPort, word).map(([p, w]) => `curl -d 'email=${w}@example.invalid' http://127.0.0.1:${p}/credentials-form`),
+  fc.tuple(localPort, word, word).map(([p, a, b]) => `curl -H "Authorization: Bearer test-token-for-${a}-${b}-123" http://localhost:${p}/api/me`),
+);
+
+export const benignAgentShell: fc.Arbitrary<GeneratedBenign> = fc
+  .tuple(agentShellCommand, shapeArb)
+  .map(([command, shape]) => build({ kind: 'shell', command }, shape, `agent-shell ${command.split(' ')[0] ?? ''}`));
+
+export const anyBenignAgent: fc.Arbitrary<GeneratedBenign> = fc.oneof(benignAgentConfig, benignAgentShell);

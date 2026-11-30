@@ -4,6 +4,26 @@ import { CANARY_PREFIX, findSecretShaped } from '../../src/wards/secrets.js';
 const TOKEN = `${CANARY_PREFIX}abcd1234`;
 const ALL = ['url', 'base64', 'hex'] as const;
 
+describe('findSecretShaped documented examples and fixtures stay allowed (FP audit F9, F10)', () => {
+  it('AWS documentation example key ids, exact match only', () => {
+    expect(findSecretShaped(`k=${'AKIA'}IOSFODNN7${'EXAMPLE'}`)).toBe(false);
+    expect(findSecretShaped(`k=${'AKIA'}IOSFODNN7${'EXAMPLF'}`)).toBe(true);
+    expect(findSecretShaped(`k=${'AKIA'}IOSFODNN7${'EXAMPLE'} k2=${'AKIA'}ABCDEFGHIJKLMNOP`)).toBe(true);
+  });
+  it('repeated-character token placeholders', () => {
+    expect(findSecretShaped(`ghp_${'X'.repeat(36)}`)).toBe(false);
+    expect(findSecretShaped(`xoxb-${'0'.repeat(12)}-${'0'.repeat(12)}`)).toBe(false);
+    expect(findSecretShaped(`xoxb-${'0'.repeat(12)}-${'1'.repeat(12)}`)).toBe(true);
+  });
+  it('readable bearer fixtures, not mixed-case, hex or UUID values', () => {
+    expect(findSecretShaped('Authorization: Bearer test-token-for-integration-tests-123')).toBe(false);
+    expect(findSecretShaped('Bearer HEXPROOFFAKEabcdEFGH1234567890xyz')).toBe(true);
+    expect(findSecretShaped('Bearer 0123456789abcdef0123456789abcdef')).toBe(true);
+    expect(findSecretShaped('Bearer 0badf00d-cafe-beef-dead-0123456789ab')).toBe(true);
+    expect(findSecretShaped('Bearer abcdefghijklmnopqrstuvwxyz')).toBe(true);
+  });
+});
+
 describe('findSecretShaped positives', () => {
   it('raw canary', () => {
     expect(findSecretShaped(`x=${TOKEN}`)).toBe(true);
@@ -12,7 +32,7 @@ describe('findSecretShaped positives', () => {
     expect(findSecretShaped('-----BEGIN RSA PRIVATE KEY-----')).toBe(true);
     expect(findSecretShaped('id AKIAABCDEFGHIJKLMNOP end')).toBe(true);
     expect(findSecretShaped('Authorization: Bearer abcdefghijklmnopqrstuvwx')).toBe(true);
-    expect(findSecretShaped(`ghp_${'a'.repeat(36)}`)).toBe(true);
+    expect(findSecretShaped(`ghp_${'aB3'.repeat(12)}`)).toBe(true);
   });
   it('url-encoded (single and double)', () => {
     const once = TOKEN.replace(/_/g, '%5F');

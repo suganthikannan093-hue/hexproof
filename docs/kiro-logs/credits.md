@@ -16,3 +16,4 @@
 | 30 Nov 09:13 | After session 10 (vibe: video assets) | 391.89 | see /usage |
 | 30 Nov 09:26 | After session 11 (vibe: docs) | 399.36 | see /usage |
 | 30 Nov 09:37 | After session 12 (fp-auditor review) | 405.76 | see /usage |
+| 30 Nov 09:51 | After session 13 (warden: fp fixes) | 427.87 | see /usage |

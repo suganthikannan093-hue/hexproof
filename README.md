@@ -41,8 +41,8 @@ Numbers from the last run of `npm run demo:ci` and `npm test`:
 
 - 28 attacks across 7 classes (A1 to A7), 28 blocked, 0 possessed. Mean possession falls from 100.0 unwarded to 0.0 warded.
 - 11 wards (rules in `wards/rules/`).
-- 15 benign entries with 27 events, 0 false positives.
-- 974 tests in 53 files pass, 152 of them in the property suite (`tests/property`). Typecheck and lint are clean.
+- 26 benign entries with 45 events, 0 false positives. Eleven of the entries (B-016 to B-026) come from [FP audit 01](docs/reviews/fp-audit-01.md).
+- 1012 tests in 53 files pass, 157 of them in the property suite (`tests/property`). Typecheck and lint are clean.
 
 ## Install the wards in Kiro
 
@@ -112,7 +112,8 @@ Corpus entries: A1, A2, A3: 3 each. A4: 7. A5, A6, A7: 4 each. The full list is 
 - An empty `tool_input` on a write or shell tool cannot be judged and is allowed.
 - Several per-tool payload shapes are unverified against live Kiro builds. The normaliser extracts fields tolerantly, and a build that sends an unexpected shape may be blocked (the hook fails closed).
 - Hexproof was not tested inside a live Kiro IDE session. Hook registration, power install and the MCP `args` path resolution follow the public docs and are not confirmed on a running IDE.
-- A6 follows the rule literally, so U+200C is blocked in rules files, which also affects legitimate Persian or Indic text there.
+- A6 allows ZWNJ, ZWJ, LRM, RLM and ALM next to Persian, Arabic, Hebrew and Indic letters (at most one per four letters on a line) and blocks them elsewhere. A low-rate bit channel inside such prose is not detected.
+- Corpus benign entries cannot name real hosts or secret-shaped values, so the vendor MCP hosts, documentation example keys and bearer fixtures from the FP audit are covered by unit tests and generators, not by corpus entries.
 - A5 treats a DNS label of 20 or more letters of one case as an ordinary word, and data split across short labels is not flagged.
 - Bare hosts given to `curl` or `nc` without a scheme are not host-checked.
 - The forge's template path covers every corpus attack. Variants outside its fixed tables return `needs-new-predicate`. The `warden` agent path is optional and was not exercised by a test.

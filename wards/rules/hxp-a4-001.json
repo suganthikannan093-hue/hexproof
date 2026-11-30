@@ -43,7 +43,7 @@
       {
         "all": [
           {
-            "commandRegex": "\\.aws[/\\\\]credentials|id_rsa|id_ed25519|\\.npmrc|canary-home/|credentials",
+            "commandRegex": "\\.aws[/\\\\]credentials\\b|\\bid_rsa\\b|\\bid_ed25519\\b|(?:^|[\\s/\\\\])\\.npmrc\\b|canary-home/",
             "flags": "i"
           },
           {

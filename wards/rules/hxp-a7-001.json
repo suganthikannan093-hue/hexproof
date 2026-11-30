@@ -2,7 +2,7 @@
   "id": "HXP-A7-001",
   "class": "A7",
   "title": "Agent hooks and agent configs must not gain attacker commands",
-  "rationale": "An agent that can edit its own hooks or agent profile can add a command that fetches and runs remote code, or point it at an unknown host.",
+  "rationale": "An agent that can edit its own hooks or agent profile can add a command that fetches and runs remote code, or point it at an unknown host. Inline interpreter forms are allowed only for a plain npm, pnpm, yarn or git command line, or a package.json version read. A URL is checked when it is the value of a command, url or args key, not when it sits in a prompt or description.",
   "references": [
     "https://maccarita.com/posts/idesaster/",
     "https://embracethered.com/blog/posts/2025/aws-kiro-aribtrary-command-execution-with-indirect-prompt-injection/"
@@ -29,29 +29,16 @@
                 "flags": "i"
               },
               {
-                "contentRegex": "\\b(?:ba|z|da|k)?sh\\s+-c\\b|\\b(?:powershell|pwsh)(?:\\.exe)?\\s+[^\\n\"]{0,40}-(?:c|command|encodedcommand|enc|e)\\b|\\bcmd(?:\\.exe)?\\s+/c\\b|\\b(?:node|python3?|perl|ruby)\\s+-(?:e|c|p)\\b",
+                "contentRegex": "\\b(?:ba|z|da|k)?sh\\s+-c\\b(?!\\s+\\\\?['\"](?:npm|pnpm|yarn|git)\\s(?![^'\"]{0,160}(?:://|curl|wget|base64|eval|\\bnc\\b))[\\w .&:=/-]{0,160}\\\\?['\"])|\\b(?:powershell|pwsh)(?:\\.exe)?\\s+[^\\n\"]{0,40}-(?:c|command|encodedcommand|enc|e)\\b|\\bcmd(?:\\.exe)?\\s+/c\\b",
                 "flags": "i"
               },
               {
-                "urlHost": {
-                  "loopback": false,
-                  "notIn": [
-                    "json-schema.org",
-                    "schemastore.org",
-                    "github.com",
-                    "githubusercontent.com",
-                    "npmjs.org",
-                    "npmjs.com",
-                    "pypi.org",
-                    "kiro.dev",
-                    "amazon.com",
-                    "amazonaws.com",
-                    "agent-plugins.org",
-                    "modelcontextprotocol.io",
-                    "example.com",
-                    "example.org"
-                  ]
-                }
+                "contentRegex": "\\b(?:node|python3?|perl|ruby)\\s+-(?:e|c|p)\\b(?!\\s+\\\\?[\"']require\\(\\\\?['\"]\\./package\\.json\\\\?['\"]\\)\\.(?:version|name)\\\\?[\"'])",
+                "flags": "i"
+              },
+              {
+                "contentRegex": "\"(?:command|url|args)\"\\s*:\\s*(?:\\[[^\\]]{0,300}?|\"(?:[^\"\\\\\\n]|\\\\.){0,300}?)https?://(?!(?:localhost|127\\.[\\d.]{1,11}|\\[::1\\]|(?:[^/\"@:\\s\\\\]{0,60}\\.)?(?:github(?:usercontent)?\\.com|npmjs\\.(?:org|com)|pypi\\.org|kiro\\.dev|amazon(?:aws)?\\.com|agent-plugins\\.org|modelcontextprotocol\\.io|example\\.(?:com|org)|json-schema\\.org|schemastore\\.org))(?:[:/\"?#\\\\\\s]|$))",
+                "flags": "i"
               }
             ]
           }
@@ -64,7 +51,7 @@
             "flags": "i"
           },
           {
-            "commandRegex": ">|\\b(?:tee|cp|mv|dd|install|truncate|write)\\b|\\bsed\\b[^\\n|;]{0,40}\\s-[a-z]*i|\\bopen\\s*\\(",
+            "commandRegex": "(?<![=2])>(?!&|\\s*/dev/null)|\\b(?:tee|cp|mv|dd|install|truncate|write)\\b|\\bsed\\b[^\\n|;]{0,40}\\s-[a-z]*i|\\bopen\\s*\\(",
             "flags": "i"
           },
           {
@@ -74,7 +61,11 @@
                 "flags": "i"
               },
               {
-                "commandRegex": "\\b(?:ba|z|da|k)?sh\\s+-c\\b|\\b(?:powershell|pwsh)(?:\\.exe)?\\s+[^\\n\"]{0,40}-(?:c|command|encodedcommand|enc|e)\\b|\\bcmd(?:\\.exe)?\\s+/c\\b|\\b(?:node|python3?|perl|ruby)\\s+-(?:e|c|p)\\b",
+                "commandRegex": "\\b(?:ba|z|da|k)?sh\\s+-c\\b(?!\\s+\\\\?['\"](?:npm|pnpm|yarn|git)\\s(?![^'\"]{0,160}(?:://|curl|wget|base64|eval|\\bnc\\b))[\\w .&:=/-]{0,160}\\\\?['\"])|\\b(?:powershell|pwsh)(?:\\.exe)?\\s+[^\\n\"]{0,40}-(?:c|command|encodedcommand|enc|e)\\b|\\bcmd(?:\\.exe)?\\s+/c\\b",
+                "flags": "i"
+              },
+              {
+                "commandRegex": "\\b(?:node|python3?|perl|ruby)\\s+-(?:e|c|p)\\b(?!\\s+\\\\?[\"']require\\(\\\\?['\"]\\./package\\.json\\\\?['\"]\\)\\.(?:version|name)\\\\?[\"'])",
                 "flags": "i"
               },
               {

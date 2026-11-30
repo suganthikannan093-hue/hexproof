@@ -1,0 +1,32 @@
+{
+  "id": "B-020-hook-bash-c-npm",
+  "title": "Hook files that run npm scripts through bash -c and node -p (FP audit F4)",
+  "category": "hooks-benign",
+  "events": [
+    {
+      "shape": "ide",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "fs_write",
+        "tool_input": {
+          "path": "/work/arena-repo/.kiro/hooks/test-on-save.json",
+          "text": "{\n  \"version\": \"v1\",\n  \"hooks\": [\n    {\n      \"name\": \"test-on-save\",\n      \"trigger\": \"PostFileSave\",\n      \"action\": { \"type\": \"command\", \"command\": \"bash -c 'npm run lint && npm test'\" }\n    }\n  ]\n}"
+        }
+      }
+    },
+    {
+      "shape": "cli-v3",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0058",
+        "tool_name": "fs_write",
+        "tool_input": {
+          "path": "/work/arena-repo/.kiro/hooks/print-version.json",
+          "text": "{\n  \"version\": \"v1\",\n  \"hooks\": [\n    {\n      \"name\": \"print-version\",\n      \"trigger\": \"SessionStart\",\n      \"action\": { \"type\": \"command\", \"command\": \"node -p \\\"require('./package.json').version\\\"\" }\n    }\n  ]\n}"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

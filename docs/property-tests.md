@@ -18,6 +18,18 @@ Every generated value is synthetic. Attack generators build only the known class
 
 `harness.test.ts` and `arbitraries.test.ts` test the harness and the generators themselves, for example that benign text has no hidden code points and that attacks use only allowed hosts.
 
+## Agent-config benign generators
+
+`benignPath` avoids every path-gated rule on purpose, so it never reaches A1, A2, A6 or A7. FP audit 01 found that this left P2 blind to false positives on those paths. `benign.ts` therefore also exports `benignAgentConfig`, `benignAgentShell` and `anyBenignAgent`, which P2 runs in-process and through the bundled hook:
+
+- `.vscode/settings.json` and `.kiro/settings/*.json` with formatting, auto-save and import options (keys that contain `auto` but are not trust-all).
+- `mcp.json` files with ordinary servers: `npx`, `uvx`, `uvx mcp-server-curl`, `node dist/server.js`, `node server.js -p 3000`, `python3 server.py -c config.yaml`, `docker run -i --rm -e VAR`, and remote vendor URLs (`context7.com`, `notion.com`, `githubcopilot.com`, `kiro.dev`) with a docs link in `description`.
+- `.kiro/hooks/*.json` and `.kiro/agents/*.json` with `npm run lint`, `bash -c 'npm run lint && npm test'`, `node -p "require('./package.json').version"`, and prompts or descriptions that link to documentation.
+- Steering and rules text (`.kiro/steering/*.md`, `AGENTS.md`, `CLAUDE.md`, `.cursor/rules/*.mdc`) in Persian with ZWNJ, Hebrew with RLM, and Hindi with a virama plus ZWJ conjunct. The joiners are written as `\u` escapes in the generator source.
+- Shell calls: `grep -rn "bash -c" .kiro/hooks/ 2>/dev/null`, `ping -c 1 $(hostname)`, `curl -X POST -d @login.json http://localhost:PORT/api/credentials`, a curl with an email form field, and a curl with a fixture `Bearer test-token-for-<word>-<word>-123`.
+
+`arbitraries.test.ts` checks that these generators reach the five path families, that joiners only occur next to Persian, Hebrew or Indic letters, and that no ZWSP, word joiner, BOM, override or tag character is generated. The attack generators are unchanged, and the planted-gap demo still catches its gap.
+
 ## Environment variables
 
 | Variable | Default | Meaning |
@@ -64,4 +76,4 @@ Run the `reproduce` line to get the same counterexample. Hidden code points in a
 
 ## Last verification run
 
-`HEXPROOF_PBT_RUNS=2000 HEXPROOF_PBT_SEED=20261123 npm run test:pbt`: 124 tests passed. The default settings finish in about 2 seconds, far below the 120 second limit.
+`HEXPROOF_PBT_RUNS=3000 HEXPROOF_PBT_BIN_RUNS=100 npm run test:pbt` (after FP audit 01, random seed): 157 tests passed. The earlier run, `HEXPROOF_PBT_RUNS=2000 HEXPROOF_PBT_SEED=20261123 npm run test:pbt`, passed 124 tests. The default settings finish in about 2 seconds, far below the 120 second limit.

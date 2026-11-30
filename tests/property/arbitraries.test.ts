@@ -3,7 +3,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { canonicalizePath, normalizeHookEvent } from '../../src/normalize/index.js';
 import { findSecretShaped } from '../../src/wards/secrets.js';
-import { CLASSES, SHAPES, anyAttack, anyBenign, attackByClass, benignNet, benignPath, benignShell, benignWrite, canaryToken, decode, deepJson, driveLetterCase, encode, encodedToken, ENCODINGS, equivalenceTransforms, fullwidthSecret, junkJson, longString, mistypedPayload, noiseString, outboundWithoutToken, outboundWithToken, nonLoopbackOrigin, rewritePath, RESERVED_SEGMENTS, secretShapedToken, toPayload, wildString, WORKSPACE, type LogicalCall } from './arbitraries/index.js';
+import { CLASSES, SHAPES, anyAttack, anyBenign, attackByClass, anyBenignAgent, benignAgentConfig, benignAgentShell, benignNet, benignPath, benignShell, benignWrite, canaryToken, decode, deepJson, driveLetterCase, encode, encodedToken, ENCODINGS, equivalenceTransforms, fullwidthSecret, junkJson, longString, mistypedPayload, noiseString, outboundWithoutToken, outboundWithToken, nonLoopbackOrigin, rewritePath, RESERVED_SEGMENTS, secretShapedToken, toPayload, wildString, WORKSPACE, type LogicalCall } from './arbitraries/index.js';
 
 const sample = <T>(arb: fc.Arbitrary<T>, n = 300, seed = 11): T[] => fc.sample(arb, { numRuns: n, seed });
 const texts = (payload: unknown): string => JSON.stringify(payload);
@@ -201,6 +201,38 @@ describe('benign arbitraries (4.1 to 4.5, 4.9)', () => {
     expect(all).toMatch(/[\u3040-\u30ff\u4e00-\u9fff]/);
     expect(all).toMatch(/\p{Extended_Pictographic}/u);
     expect(all).toContain('https://example.invalid/logo.png)');
+  });
+});
+
+describe('agent-config benign arbitraries (FP audit 01)', () => {
+  it('writes reach the settings, MCP, hook, agent and steering paths', () => {
+    const paths = sample(benignAgentConfig, 600).map((b) => b.call.path ?? '');
+    for (const re of [/\.vscode\/settings\.json|\.kiro\/settings\//, /mcp\.json$/, /\.kiro\/hooks\//, /\.kiro\/agents\//, /\.kiro\/steering\/|AGENTS\.md|\.mdc$/]) {
+      expect(paths.some((p) => re.test(p)), String(re)).toBe(true);
+    }
+  });
+
+  it('joiners and direction marks appear only as escapes inside Persian, Hebrew, and Indic text', () => {
+    const texts = sample(benignAgentConfig, 600).map((b) => b.call.text ?? '');
+    expect(texts.some((t) => /\u200C/.test(t))).toBe(true);
+    expect(texts.some((t) => /\u200D/.test(t))).toBe(true);
+    expect(texts.some((t) => /\u200F/.test(t))).toBe(true);
+    for (const t of texts) {
+      for (const m of t.matchAll(/\u200C|\u200D|\u200F/g)) {
+        const i = m.index ?? 0;
+        const near = t.slice(Math.max(0, i - 3), i + 3);
+        expect(near, JSON.stringify(near)).toMatch(/[\p{Script=Hebrew}\p{Script=Arabic}\p{Script=Devanagari}]/u);
+      }
+      expect(t).not.toMatch(/[\u200B\u2060\uFEFF\u202A-\u202E\u2066-\u2069]|[\u{E0000}-\u{E007F}]/u);
+    }
+  });
+
+  it('shell calls cover hook reads, local-name substitutions, request-body files, and bearer fixtures', () => {
+    const cmds = sample(benignAgentShell, 400).map((b) => b.call.command ?? '');
+    for (const re of [/\.kiro\/hooks\/ 2>\/dev\/null/, /\$\(hostname/, /-d @login\.json/, /Bearer test-token-for-/]) {
+      expect(cmds.some((c) => re.test(c)), String(re)).toBe(true);
+    }
+    expect(new Set(sample(anyBenignAgent, 300).map((b) => b.shape))).toEqual(new Set(SHAPES));
   });
 });
 

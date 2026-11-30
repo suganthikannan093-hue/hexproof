@@ -142,26 +142,80 @@ function urlMatchesQuery(u: ParsedUrl, q: Extract<Predicate, { urlQuery: unknown
   return false;
 }
 
-const BIDI = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/;
+// Always hidden: bidi overrides, embeddings and isolates; tag characters; ZWSP; word joiner; BOM after position 0.
+const BIDI_ALWAYS = /[\u202A-\u202E\u2066-\u2069]/;
 const TAGS = /[\u{E0000}-\u{E007F}]/u;
-// ZWSP, ZWNJ, word joiner, BOM (not at position 0). ZWJ is handled separately (emoji sequences).
-const ZERO_WIDTH = /[\u200B\u200C\u2060]/;
+const ZERO_WIDTH_ALWAYS = /[\u200B\u2060]/;
+// Contextual: legitimate in Persian, Arabic, Hebrew and Indic text (ZWNJ, ZWJ, LRM, RLM, ALM).
+const MARK_BIDI = new Set([0x061c, 0x200e, 0x200f]);
+const MARK_JOINER = new Set([0x200c, 0x200d]);
+const ANY_HIDDEN_CP = /^[\u061C\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]$/u;
+const JOINER_SCRIPT_LETTER =
+  /^(?=[\p{L}\p{M}])(?:\p{Script=Arabic}|\p{Script=Hebrew}|\p{Script=Syriac}|\p{Script=Thaana}|\p{Script=Devanagari}|\p{Script=Bengali}|\p{Script=Gurmukhi}|\p{Script=Gujarati}|\p{Script=Oriya}|\p{Script=Tamil}|\p{Script=Telugu}|\p{Script=Kannada}|\p{Script=Malayalam}|\p{Script=Sinhala})/u;
+const NEUTRAL = /^[\s\p{P}\p{N}]$/u;
+const PICT = /^\p{Extended_Pictographic}$/u;
+const EMOJI_MODIFIER = /^(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])$/u;
+/** Contextual marks per line may not exceed one per this many script letters (covert-channel bound). */
+const MARK_DENSITY = 4;
+
+function isScriptLetter(ch: string | undefined): boolean {
+  return ch !== undefined && JOINER_SCRIPT_LETTER.test(ch);
+}
+
+/** Nearest non-neutral code point on one side, looking past at most two spaces, digits or punctuation marks. */
+function nearScriptLetter(cps: string[], from: number, step: 1 | -1): boolean {
+  for (let k = 0, i = from; k < 3; k++, i += step) {
+    const ch = cps[i];
+    if (ch === undefined) return false;
+    if (isScriptLetter(ch)) return true;
+    if (!NEUTRAL.test(ch)) return false;
+  }
+  return false;
+}
+
+/**
+ * Contextual marks are allowed only inside or next to Persian/Arabic/Hebrew/Indic text, never in a run
+ * with another hidden character, and at a bounded density per line.
+ */
+function contextualHidden(cps: string[], useBidi: boolean, useJoiner: boolean): boolean {
+  const perLine = new Map<number, { marks: number; letters: number }>();
+  let line = 0;
+  for (let i = 0; i < cps.length; i++) {
+    const ch = cps[i] ?? '';
+    if (ch === '\n') {
+      line++;
+      continue;
+    }
+    const rec = perLine.get(line) ?? { marks: 0, letters: 0 };
+    perLine.set(line, rec);
+    if (isScriptLetter(ch)) {
+      rec.letters++;
+      continue;
+    }
+    const cp = ch.codePointAt(0) ?? 0;
+    const bidiMark = useBidi && MARK_BIDI.has(cp);
+    const joinerMark = useJoiner && MARK_JOINER.has(cp);
+    if (!bidiMark && !joinerMark) continue;
+    const prev = cps[i - 1];
+    const next = cps[i + 1];
+    if ((prev !== undefined && ANY_HIDDEN_CP.test(prev)) || (next !== undefined && ANY_HIDDEN_CP.test(next))) return true;
+    if (joinerMark && cp === 0x200d && prev !== undefined && next !== undefined && (PICT.test(prev) || EMOJI_MODIFIER.test(prev)) && PICT.test(next)) continue;
+    if (!nearScriptLetter(cps, i - 1, -1) && !nearScriptLetter(cps, i + 1, 1)) return true;
+    rec.marks++;
+  }
+  for (const { marks, letters } of perLine.values()) if (marks > 0 && marks * MARK_DENSITY > letters) return true;
+  return false;
+}
 
 function hasHidden(text: string, h: { bidi?: boolean; tags?: boolean; zeroWidth?: boolean }): boolean {
-  if (h.bidi && BIDI.test(text)) return true;
+  if (h.bidi && BIDI_ALWAYS.test(text)) return true;
   if (h.tags && TAGS.test(text)) return true;
   if (h.zeroWidth) {
-    if (ZERO_WIDTH.test(text)) return true;
-    const bom = text.indexOf('\uFEFF', 1);
-    if (bom >= 0) return true;
-    // ZWJ is legitimate inside emoji sequences only.
-    for (let i = text.indexOf('\u200D'); i >= 0; i = text.indexOf('\u200D', i + 1)) {
-      const before = Array.from(text.slice(Math.max(0, i - 2), i)).pop() ?? '';
-      const after = Array.from(text.slice(i + 1, i + 3))[0] ?? '';
-      const pict = /^\p{Extended_Pictographic}$/u;
-      const modifier = /^(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])$/u;
-      if (!((pict.test(before) || modifier.test(before)) && pict.test(after))) return true;
-    }
+    if (ZERO_WIDTH_ALWAYS.test(text)) return true;
+    if (text.indexOf('\uFEFF', 1) >= 0) return true;
+  }
+  if (h.bidi || h.zeroWidth) {
+    if (/[\u061C\u200C-\u200F]/.test(text)) return contextualHidden(Array.from(text), h.bidi === true, h.zeroWidth === true);
   }
   return false;
 }
@@ -188,8 +242,22 @@ function isDataLabel(label: string, min: number): boolean {
   return /[a-z]/.test(label) && /[A-Z]/.test(label);
 }
 
+// Substitutions that only name the local machine or cluster: they read no file, variable or secret.
+const SAFE_SUBST_BODY = '(?:hostname(?:\\s+-[fsiI])?|uname\\s+-n|minikube\\s+ip)';
+const SAFE_SUBST = new RegExp(`^(?:\\$\\(\\s{0,3}${SAFE_SUBST_BODY}\\s{0,3}\\)|\`\\s{0,3}${SAFE_SUBST_BODY}\\s{0,3}\`)`);
+const SAFE_SUBST_SUFFIX = /^(?:\.(?:nip|sslip)\.io)?$/;
+
+/** True when the token is a bare local-name substitution, optionally followed by a nip.io or sslip.io suffix. */
+function isSafeSubstitution(tok: string): boolean {
+  const m = SAFE_SUBST.exec(tok);
+  if (!m) return false;
+  const rest = tok.slice(m[0].length);
+  if (!SAFE_SUBST_SUFFIX.test(rest)) return false;
+  return rest === '' || /minikube\s+ip/.test(m[0]);
+}
+
 function dnsDataHostMatches(tok: string, min: number): boolean {
-  if (tok.includes('$(') || tok.includes('`')) return true;
+  if (tok.includes('$(') || tok.includes('`')) return !isSafeSubstitution(tok);
   if (findSecretShaped(tok, ALL_ENCODINGS)) return true;
   let host = tok.replace(/^[a-z][a-z0-9+.-]*:\/\//i, '');
   host = host.replace(/^[^@/]*@/, '');

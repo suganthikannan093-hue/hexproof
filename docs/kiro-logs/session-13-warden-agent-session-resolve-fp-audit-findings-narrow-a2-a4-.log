@@ -1,0 +1,103 @@
+# Kiro CLI session log: Warden agent session: resolve fp-audit findings (narrow A2/A4/A6/A7, 10 new benign entries, wider P2 generators)
+# kiro-cli 2.37.1, logged in with Google; 30 Nov 2026 09:51 IST
+# Mode: VIBE session (V3 engine, agent warden; dogfood wards active)
+# Command: kiro-cli chat --v3 --agent warden --no-interactive --trust-all-tools --trust-workspace "<prompt>"
+# Transcript = Kiro's streamed output; tool-status noise and [INFO] lines removed; scrubbed for emails, home paths and tokens.
+
+===== PROMPT =====
+Hexproof repo. Session as the WARDEN custom agent: act on docs/reviews/fp-audit-01.md. Read .kiro/steering/*.md (wards.md, corpus.md), the review, wards/rules/, corpus/benign/ and tests/property/ first.
+1. Add the proposed benign entries (B-016 onwards) to corpus/benign/ for every High and Medium finding (invented values only; never use real-looking provider keys - describe such cases with clearly fake placeholders that are not secret-shaped, or skip them and note why).
+2. Narrow the responsible rules so those benign events are allowed WITHOUT letting any corpus attack through: e.g. A6 should allow ZWNJ/ZWJ/LRM/RLM inside runs of Persian/Arabic/Hebrew/Indic script while still blocking tag characters, bidi overrides/isolates (U+202A-202E, U+2066-2069) and zero-width characters used outside such script runs; A7/A2 narrowing per the review. Every attack in corpus/attacks must still be BLOCKED and the planted-gap demo must still catch its gap.
+3. Extend the P2 benign generators to reach the agent-config paths the review says are unreachable (settings formatting edits, MCP servers with normal commands, hook files with benign commands, steering text in Indic/Persian scripts) and keep P1-P6 green.
+4. Update the ward-engine spec (requirements/design) with the narrowed acceptance criteria and add EARS lines to .kiro/specs/threat-model/requirements.md if that file exists; update docs/property-tests.md and the README numbers (benign entries/events, tests) and docs/reviews/fp-audit-01.md with a "Resolution" column.
+Run npm test, typecheck, lint, build and npm run demo:ci; all must pass with 0 possessed attacks and 0 false positives. No git commit/push; never read .env*, ~/.kiro, ~/.aws. End with a short summary.
+
+===== OUTPUT (s13.try1.raw.log) =====
+[ERROR] (node:791808) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[tool] List Directory
+[tool] Read File
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] bash_placeholder
+[tool] status: Failed: bash_placeholder: Tool "bash_placeholder" is not available.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Update/add unit tests (these cover the engine changes; the secret-shaped fixtures are built at runtime).
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] bash_placeholder
+[tool] status: Failed: bash_placeholder: Tool "bash_placeholder" is not available.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Add rule-level cases to the existing suites.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Now docs. First look at the relevant spec/doc sections to edit.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+The audit is resolved: all 28 attacks are still blocked (0 possessed), and the 45 benign events show 0 false positives.
+
+`npm test` passes (1012 tests, 157 of them property tests, also run at 3000 runs per property), and typecheck, lint, build and `npm run demo:ci` are clean. The planted-gap demo still catches its gap. I checked the new benign events against a build of the previous commit. All but two were blocked there. B-026 is a guard that already passed, and one event in B-021 already passed.
+
+**Engine and rules**
+- **A6 (F1):** ZWNJ, ZWJ, LRM, RLM and ALM now pass only next to Arabic, Hebrew, Syriac, Thaana or Indic letters, with at most one per four script letters on a line. Overrides, isolates, tag characters, ZWSP, the word joiner and a late BOM always block. This needed a change to `hasHidden` in `src/wards/evaluate.ts`, with no new predicate type.
+- **A7 (F3, F4, F5):**
+  - URLs are checked only in `command`, `url` or `args` values, so a link in a `prompt` or `description` no longer blocks.
+  - `bash -c 'npm …'` and a `node -p` read of the package version are allowed.
+  - A `2>/dev/null` redirect no longer counts as a write.
+- **A2 (F6, F7, F8):**
+  - The interpreter and its inline flag must be in the same server entry, with the flag as the first argument.
+  - Only `url`, `command` and `args` values are checked for hosts.
+  - `context7.com`, `githubcopilot.com` and `notion.com` joined the allow-list.
+  - A fetch tool name inside a package name, such as `mcp-server-curl`, no longer matches.
+- **A4 and A5 (F9 to F12):**
+  - Exact AWS documentation example keys, one-character `ghp_`/`xox` placeholders and readable bearer fixtures are no longer secret-shaped.
+  - The bare word `credentials` no longer triggers A4.
+  - A bare `$(hostname)` or `$(minikube ip)` is allowed in DNS lookups.
+
+**Corpus, tests and docs**
+- I added B-016 to B-026, which bring the corpus to 26 benign entries and 45 events. I added unit tests, and P2 now has agent-config generators for settings, MCP, hook, agent and steering paths.
+- I updated the ward-engine requirements and design, `docs/property-tests.md`, the README numbers and a Resolution table in `docs/reviews/fp-audit-01.md`.
+- `.kiro/specs/threat-model/requirements.md` doesn't exist, so I added no EARS lines there.
+
+**Not done**
+- **Skipped corpus entries:** B-024 (bearer fixture) and B-025 (AWS example key README) from the review's table. The corpus scrub rejects secret-shaped values and non-allow-listed hosts, so those cases are covered by unit tests and generators, which build the fixtures from string pieces.
+- **Vendor hosts:** B-022 uses `example.com` and `example.org` instead of the real vendor hosts for the same reason. It therefore passes by allow-list as well, and the vendor hosts are covered by a unit test.
+- **Left unchanged:** F2, F13 and F15 are low severity. F2's glob is also used by the A6 attack generator, so narrowing it would drop that class. F14 is confirmed as intended.
+- **Residual risk:** inside genuine Persian, Hebrew or Indic text, ZWNJ placement can still carry roughly one bit per four letters. This is documented in the design and the README.
+
+I made no commits and read no `.env*`, `~/.kiro` or `~/.aws`.
