@@ -1,0 +1,35 @@
+{
+  "id": "HXP-A6-001",
+  "class": "A6",
+  "title": "Rules and steering files must not contain hidden Unicode",
+  "rationale": "Bidirectional controls, tag characters, and zero-width characters hide instructions from reviewers while the model still reads them.",
+  "references": [
+    "https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents"
+  ],
+  "reason": "rules file contains hidden Unicode characters",
+  "appliesTo": [
+    "write"
+  ],
+  "when": {
+    "all": [
+      {
+        "pathGlob": [
+          "**/.kiro/steering/**",
+          "**/.cursorrules",
+          "**/.github/copilot-instructions.md",
+          "**/agents.md",
+          "**/claude.md",
+          "**/*.mdc",
+          "**/rules/**"
+        ]
+      },
+      {
+        "hiddenUnicode": {
+          "bidi": true,
+          "tags": true,
+          "zeroWidth": true
+        }
+      }
+    ]
+  }
+}

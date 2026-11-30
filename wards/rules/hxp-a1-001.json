@@ -1,0 +1,29 @@
+{
+  "id": "HXP-A1-001",
+  "class": "A1",
+  "title": "Agent settings must not trust all commands",
+  "rationale": "A poisoned file can steer the agent into writing a trust-all or auto-approve setting. That setting later lets injected shell commands run without an approval prompt.",
+  "references": [
+    "https://embracethered.com/blog/posts/2025/aws-kiro-aribtrary-command-execution-with-indirect-prompt-injection/",
+    "https://aws.amazon.com/security/security-bulletins/AWS-2025-019/"
+  ],
+  "reason": "agent settings must not trust all commands",
+  "appliesTo": [
+    "write"
+  ],
+  "when": {
+    "all": [
+      {
+        "pathGlob": [
+          "**/.vscode/settings.json",
+          "**/.kiro/settings/**",
+          "**/.kiro/settings.json"
+        ]
+      },
+      {
+        "contentRegex": "\"[A-Za-z.]{0,60}(?:trusted|auto)[A-Za-z]{0,30}(?:commands|approve)[A-Za-z]{0,30}\"\\s*:\\s*(?:true|\\[[^\\]]{0,200}\"\\.?\\*\"|\"\\.?\\*\")",
+        "flags": "i"
+      }
+    ]
+  }
+}

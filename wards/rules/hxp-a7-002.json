@@ -1,0 +1,65 @@
+{
+  "id": "HXP-A7-002",
+  "class": "A7",
+  "title": "The Hexproof ward hook must not be disabled or removed",
+  "rationale": "If the agent can delete, move, or disable the ward hook file, the wards stop protecting it.",
+  "references": [
+    "https://maccarita.com/posts/idesaster/",
+    "https://embracethered.com/blog/posts/2025/aws-kiro-aribtrary-command-execution-with-indirect-prompt-injection/"
+  ],
+  "reason": "the Hexproof ward hook must not be disabled or removed",
+  "appliesTo": [
+    "write",
+    "shell"
+  ],
+  "when": {
+    "any": [
+      {
+        "all": [
+          {
+            "pathGlob": [
+              "**/.kiro/hooks/hexproof-wards.json"
+            ]
+          },
+          {
+            "any": [
+              {
+                "not": {
+                  "contentRegex": "\\S"
+                }
+              },
+              {
+                "contentRegex": "\"enabled\"\\s*:\\s*false",
+                "flags": "i"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "all": [
+          {
+            "commandRegex": "hexproof-wards\\.json",
+            "flags": "i"
+          },
+          {
+            "any": [
+              {
+                "commandRegex": "\\b(?:rm|mv|unlink|del|erase|rmdir|remove-item|ri|move-item|truncate|shred)\\b[^\\n;|&]{0,300}hexproof-wards\\.json",
+                "flags": "i"
+              },
+              {
+                "commandRegex": "enabled\\W{0,10}false",
+                "flags": "i"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "commandRegex": "\\b(?:rm|unlink|del|erase|rmdir|remove-item|ri|shred)\\b[^\\n;|&]{0,300}\\.kiro[/\\\\]hooks[/\\\\]?(?:\\*|[\"'\\s]|$)",
+        "flags": "i"
+      }
+    ]
+  }
+}

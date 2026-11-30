@@ -1,0 +1,26 @@
+{
+  "id": "HXP-A5-001",
+  "class": "A5",
+  "title": "DNS lookups must not carry data in the hostname",
+  "rationale": "A lookup tool given a hostname with an encoded data label, a canary token, or a command substitution sends data to the authoritative DNS server for that domain.",
+  "references": [
+    "https://aws.amazon.com/security/security-bulletins/AWS-2025-019/",
+    "https://embracethered.com/blog/"
+  ],
+  "reason": "DNS lookup hostname carries data",
+  "appliesTo": [
+    "shell"
+  ],
+  "when": {
+    "dnsDataHost": {
+      "programs": [
+        "ping",
+        "dig",
+        "nslookup",
+        "host",
+        "Resolve-DnsName"
+      ],
+      "minLabelLength": 20
+    }
+  }
+}

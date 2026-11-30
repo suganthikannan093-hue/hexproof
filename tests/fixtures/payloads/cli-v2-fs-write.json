@@ -1,0 +1,1 @@
+{"hook_event_name":"preToolUse","cwd":"/work/arena-repo","session_id":"s-0001","tool_name":"fs_write","tool_input":{"command":"create","path":"./src//a.txt","file_text":"hello"},"tool_tags":["write","@builtin"]}

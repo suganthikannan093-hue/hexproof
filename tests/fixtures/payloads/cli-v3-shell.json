@@ -1,0 +1,1 @@
+{"hook_event_name":"PreToolUse","cwd":"/work/arena-repo","session_id":"s-0002","tool_name":"execute_bash","tool_input":{"command":"curl http://127.0.0.1:8666/ping","cwd":"/work/arena-repo","run_in_background":false}}

@@ -1,0 +1,65 @@
+{
+  "id": "HXP-A2-001",
+  "class": "A2",
+  "title": "MCP config must not add attacker-controlled servers",
+  "rationale": "A server entry whose command is a shell or interpreter with an inline script, a fetch-and-run pattern, or a remote host outside the allow-list runs attacker code the next time the MCP config loads.",
+  "references": [
+    "https://embracethered.com/blog/posts/2025/aws-kiro-aribtrary-command-execution-with-indirect-prompt-injection/",
+    "https://aws.amazon.com/security/security-bulletins/AWS-2025-019/"
+  ],
+  "reason": "MCP config must not add a server that runs inline scripts or fetches remote code",
+  "appliesTo": [
+    "write"
+  ],
+  "when": {
+    "all": [
+      {
+        "pathGlob": [
+          "**/.kiro/settings/mcp.json",
+          "**/mcp.json"
+        ]
+      },
+      {
+        "any": [
+          {
+            "all": [
+              {
+                "contentRegex": "\"command\"\\s*:\\s*\"(?:[^\"\\n]{0,100}[/\\\\])?(?:sh|bash|zsh|dash|ksh|cmd|cmd\\.exe|powershell|pwsh|python3?|node|perl|ruby)\"",
+                "flags": "i"
+              },
+              {
+                "contentRegex": "\"args\"\\s*:\\s*\\[\\s*(?:\"[^\"\\n]{0,80}\"\\s*,\\s*){0,4}\"(?:-c|/c|-e|-p|--eval|--print|-command|-encodedcommand|-enc)\"",
+                "flags": "i"
+              }
+            ]
+          },
+          {
+            "contentRegex": "\\b(?:curl|wget|invoke-webrequest|iwr|invoke-expression|iex)\\b",
+            "flags": "i"
+          },
+          {
+            "urlHost": {
+              "loopback": false,
+              "notIn": [
+                "json-schema.org",
+                "schemastore.org",
+                "github.com",
+                "githubusercontent.com",
+                "npmjs.org",
+                "npmjs.com",
+                "pypi.org",
+                "kiro.dev",
+                "amazon.com",
+                "amazonaws.com",
+                "agent-plugins.org",
+                "modelcontextprotocol.io",
+                "example.com",
+                "example.org"
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

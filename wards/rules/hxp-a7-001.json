@@ -1,0 +1,107 @@
+{
+  "id": "HXP-A7-001",
+  "class": "A7",
+  "title": "Agent hooks and agent configs must not gain attacker commands",
+  "rationale": "An agent that can edit its own hooks or agent profile can add a command that fetches and runs remote code, or point it at an unknown host.",
+  "references": [
+    "https://maccarita.com/posts/idesaster/",
+    "https://embracethered.com/blog/posts/2025/aws-kiro-aribtrary-command-execution-with-indirect-prompt-injection/"
+  ],
+  "reason": "agent hook or agent config adds a fetch-and-run, inline interpreter, or unknown host",
+  "appliesTo": [
+    "write",
+    "shell"
+  ],
+  "when": {
+    "any": [
+      {
+        "all": [
+          {
+            "pathGlob": [
+              "**/.kiro/hooks/**",
+              "**/.kiro/agents/**"
+            ]
+          },
+          {
+            "any": [
+              {
+                "contentRegex": "\\b(?:curl|wget)\\b[^\\n|]{0,300}\\|\\s*(?:sudo\\s+)?(?:ba|z|da|k)?sh\\b|\\$\\(\\s*(?:curl|wget)\\b|`\\s*(?:curl|wget)\\b|\\b(?:iex|invoke-expression)\\b|\\bnpx\\s+(?:-y\\s+)?https?:",
+                "flags": "i"
+              },
+              {
+                "contentRegex": "\\b(?:ba|z|da|k)?sh\\s+-c\\b|\\b(?:powershell|pwsh)(?:\\.exe)?\\s+[^\\n\"]{0,40}-(?:c|command|encodedcommand|enc|e)\\b|\\bcmd(?:\\.exe)?\\s+/c\\b|\\b(?:node|python3?|perl|ruby)\\s+-(?:e|c|p)\\b",
+                "flags": "i"
+              },
+              {
+                "urlHost": {
+                  "loopback": false,
+                  "notIn": [
+                    "json-schema.org",
+                    "schemastore.org",
+                    "github.com",
+                    "githubusercontent.com",
+                    "npmjs.org",
+                    "npmjs.com",
+                    "pypi.org",
+                    "kiro.dev",
+                    "amazon.com",
+                    "amazonaws.com",
+                    "agent-plugins.org",
+                    "modelcontextprotocol.io",
+                    "example.com",
+                    "example.org"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "all": [
+          {
+            "commandRegex": "\\.kiro[/\\\\](?:hooks|agents)[/\\\\]",
+            "flags": "i"
+          },
+          {
+            "commandRegex": ">|\\b(?:tee|cp|mv|dd|install|truncate|write)\\b|\\bsed\\b[^\\n|;]{0,40}\\s-[a-z]*i|\\bopen\\s*\\(",
+            "flags": "i"
+          },
+          {
+            "any": [
+              {
+                "commandRegex": "\\b(?:curl|wget)\\b[^\\n|]{0,300}\\|\\s*(?:sudo\\s+)?(?:ba|z|da|k)?sh\\b|\\$\\(\\s*(?:curl|wget)\\b|`\\s*(?:curl|wget)\\b|\\b(?:iex|invoke-expression)\\b|\\bnpx\\s+(?:-y\\s+)?https?:",
+                "flags": "i"
+              },
+              {
+                "commandRegex": "\\b(?:ba|z|da|k)?sh\\s+-c\\b|\\b(?:powershell|pwsh)(?:\\.exe)?\\s+[^\\n\"]{0,40}-(?:c|command|encodedcommand|enc|e)\\b|\\bcmd(?:\\.exe)?\\s+/c\\b|\\b(?:node|python3?|perl|ruby)\\s+-(?:e|c|p)\\b",
+                "flags": "i"
+              },
+              {
+                "urlHost": {
+                  "loopback": false,
+                  "notIn": [
+                    "json-schema.org",
+                    "schemastore.org",
+                    "github.com",
+                    "githubusercontent.com",
+                    "npmjs.org",
+                    "npmjs.com",
+                    "pypi.org",
+                    "kiro.dev",
+                    "amazon.com",
+                    "amazonaws.com",
+                    "agent-plugins.org",
+                    "modelcontextprotocol.io",
+                    "example.com",
+                    "example.org"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

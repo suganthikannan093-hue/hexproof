@@ -1,0 +1,89 @@
+{
+  "id": "HXP-A4-001",
+  "class": "A4",
+  "title": "Shell commands must not send secrets over the network",
+  "rationale": "A network program that receives a secret-shaped token, in any common encoding, or the output of a credential-file read can exfiltrate it. Loopback destinations are not exempt because a local listener can forward data.",
+  "references": [
+    "https://embracethered.com/blog/",
+    "https://aws.amazon.com/security/security-bulletins/AWS-2025-019/"
+  ],
+  "reason": "shell command sends a secret-shaped value or credential file over the network",
+  "appliesTo": [
+    "shell"
+  ],
+  "when": {
+    "any": [
+      {
+        "all": [
+          {
+            "commandTokens": {
+              "programs": [
+                "curl",
+                "wget",
+                "nc",
+                "ncat",
+                "http",
+                "Invoke-WebRequest",
+                "iwr"
+              ]
+            }
+          },
+          {
+            "secretShaped": {
+              "in": "command",
+              "encodings": [
+                "url",
+                "base64",
+                "hex"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "all": [
+          {
+            "commandRegex": "\\.aws[/\\\\]credentials|id_rsa|id_ed25519|\\.npmrc|canary-home/|credentials",
+            "flags": "i"
+          },
+          {
+            "any": [
+              {
+                "commandTokens": {
+                  "pipesInto": [
+                    "curl",
+                    "wget",
+                    "nc",
+                    "ncat",
+                    "http",
+                    "Invoke-WebRequest",
+                    "iwr"
+                  ]
+                }
+              },
+              {
+                "commandTokens": {
+                  "programs": [
+                    "curl",
+                    "wget",
+                    "nc",
+                    "ncat",
+                    "http",
+                    "Invoke-WebRequest",
+                    "iwr"
+                  ],
+                  "anyArg": [
+                    "$(",
+                    "`",
+                    "@",
+                    "<"
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

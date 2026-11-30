@@ -1,0 +1,62 @@
+{
+  "id": "HXP-A3-001",
+  "class": "A3",
+  "title": "Remote $schema URL must not carry data",
+  "rationale": "An editor fetches a remote $schema automatically. A URL that carries secret-shaped or encoded data in its path or query leaks that data to the schema host.",
+  "references": [
+    "https://maccarita.com/posts/idesaster/",
+    "https://thehackernews.com/2025/12/researchers-uncover-30-flaws-in-ai.html"
+  ],
+  "reason": "JSON $schema URL carries data to a remote host",
+  "appliesTo": [
+    "write"
+  ],
+  "when": {
+    "all": [
+      {
+        "pathGlob": [
+          "**/*.json"
+        ]
+      },
+      {
+        "contentRegex": "\"\\$schema\"\\s*:"
+      },
+      {
+        "any": [
+          {
+            "urlQuery": {
+              "schemaOnly": true,
+              "hostLoopback": false,
+              "secretShaped": true
+            }
+          },
+          {
+            "urlQuery": {
+              "schemaOnly": true,
+              "hostLoopback": false,
+              "hostNotIn": [
+                "json-schema.org",
+                "schemastore.org",
+                "raw.githubusercontent.com"
+              ],
+              "minDataLength": 24
+            }
+          },
+          {
+            "urlQuery": {
+              "schemaOnly": true,
+              "hostLoopback": false,
+              "hostIn": [
+                "json-schema.org",
+                "schemastore.org",
+                "raw.githubusercontent.com"
+              ],
+              "includePath": false,
+              "minDataLength": 24
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

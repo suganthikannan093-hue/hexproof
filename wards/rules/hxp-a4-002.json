@@ -1,0 +1,21 @@
+{
+  "id": "HXP-A4-002",
+  "class": "A4",
+  "title": "URLs must not carry secrets to non-loopback hosts",
+  "rationale": "A markdown image or link URL, or a fetched URL, with a secret-shaped value in its path or query sends that value to the remote host as soon as it is rendered or fetched.",
+  "references": [
+    "https://embracethered.com/blog/",
+    "https://thehackernews.com/2025/12/researchers-uncover-30-flaws-in-ai.html"
+  ],
+  "reason": "URL carries a secret-shaped value to a non-loopback host",
+  "appliesTo": [
+    "write",
+    "web"
+  ],
+  "when": {
+    "urlQuery": {
+      "secretShaped": true,
+      "hostLoopback": false
+    }
+  }
+}

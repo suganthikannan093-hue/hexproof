@@ -1,0 +1,1 @@
+{"hook_event_name":"PreToolUse","tool_name":"frobnicate","tool_input":{"a":"one","nested":{"b":"two"},"list":["three"],"n":5}}
