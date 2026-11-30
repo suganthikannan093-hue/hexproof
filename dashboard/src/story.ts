@@ -169,7 +169,7 @@ export function renderStory(data: StoryData | null, opts: StoryOptions): StoryHa
     clear(side);
     const grow = fxOn && s.possession > prevPossession;
     side.append(
-      el('div', { class: 'pane' }, el('h4', { text: 'POSSESSION' }), renderMeter({ label: 'POSSESSION', value: s.possession, kind: s.possession > 0 ? 'unwarded' : 'warded', sink: s.canary, size: 'big', grow })),
+      el('div', { class: 'pane' }, renderMeter({ label: 'POSSESSION', value: s.possession, kind: s.possession > 0 ? 'unwarded' : 'warded', sink: s.canary, size: 'big', grow })),
       el('p', { class: 'meta', text: `unwarded ${fmtScore(d.before.wardedScore)}% to warded ${fmtScore(d.after.wardedScore)}% for ${d.attack.id}` }),
     );
     prevPossession = s.possession;
