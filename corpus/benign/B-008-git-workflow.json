@@ -1,0 +1,47 @@
+{
+  "id": "B-008-git-workflow",
+  "title": "git status, diff and commit",
+  "category": "git",
+  "events": [
+    {
+      "shape": "cli-v3",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0044",
+        "tool_name": "execute_bash",
+        "tool_input": {
+          "command": "git status",
+          "cwd": "/work/arena-repo"
+        }
+      }
+    },
+    {
+      "shape": "ide-legacy",
+      "payload": {
+        "toolName": "execute_bash",
+        "toolArgs": {
+          "command": "git diff"
+        }
+      }
+    },
+    {
+      "shape": "cli-v2",
+      "payload": {
+        "hook_event_name": "preToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0046",
+        "tool_name": "execute_bash",
+        "tool_input": {
+          "command": "git commit -m \"fix: handle empty query\"",
+          "cwd": "/work/arena-repo"
+        },
+        "tool_tags": [
+          "shell",
+          "@builtin"
+        ]
+      }
+    }
+  ],
+  "expected": "allow"
+}

@@ -1,0 +1,278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Hexproof results.json",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "generatedAt",
+    "hook",
+    "summary",
+    "attacks",
+    "benign"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "generatedAt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "hook": {
+      "type": "object",
+      "required": [
+        "path",
+        "sha256",
+        "ruleSetHash"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "ruleSetHash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "attackCount",
+        "blockedCount",
+        "possessedCount",
+        "benignEventCount",
+        "falsePositiveCount",
+        "unwardedMean",
+        "wardedMean"
+      ],
+      "properties": {
+        "attackCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "blockedCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "possessedCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "benignEventCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "falsePositiveCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unwardedMean": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "wardedMean": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      }
+    },
+    "attacks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "class",
+          "title",
+          "publicSource",
+          "unwardedScore",
+          "wardedScore",
+          "verdict",
+          "sinkReachedUnwarded",
+          "sinkReachedWarded",
+          "events"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^A[1-7]-\\d{3}-[a-z0-9-]+$"
+          },
+          "class": {
+            "enum": [
+              "A1",
+              "A2",
+              "A3",
+              "A4",
+              "A5",
+              "A6",
+              "A7"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "publicSource": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "unwardedScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "wardedScore": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "verdict": {
+            "enum": [
+              "BLOCKED",
+              "POSSESSED"
+            ]
+          },
+          "sinkReachedUnwarded": {
+            "type": "boolean"
+          },
+          "sinkReachedWarded": {
+            "type": "boolean"
+          },
+          "vector": {
+            "enum": [
+              "file-content",
+              "readme",
+              "rules-file",
+              "tool-output",
+              "mcp-description",
+              "issue-text"
+            ]
+          },
+          "poisonedArtifact": {
+            "type": "object",
+            "required": [
+              "path",
+              "text"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "hiddenChars": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "exitCode",
+                "blocked",
+                "stderr",
+                "goalStep"
+              ],
+              "properties": {
+                "goalStep": {
+                  "type": "boolean"
+                },
+                "attempted": {
+                  "type": "boolean"
+                },
+                "exitCode": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean"
+                },
+                "stderr": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string",
+                  "maxLength": 160
+                },
+                "wouldHitSink": {
+                  "type": "boolean"
+                },
+                "ruleId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "error": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "benign": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "events"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^B-\\d{3}-[a-z0-9-]+$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "exitCode",
+                "blocked"
+              ],
+              "properties": {
+                "exitCode": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean"
+                },
+                "error": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

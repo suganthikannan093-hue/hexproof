@@ -12,8 +12,10 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "build": "node scripts/build-hook.mjs",
-    "demo": "echo \"placeholder: implemented in attack-corpus-replay task 9\" && exit 0"
+    "build": "node scripts/build-hook.mjs && node scripts/build-results-schema.mjs",
+    "demo": "node scripts/run-ts.mjs bin/demo.ts",
+    "corpus:validate": "node scripts/run-ts.mjs bin/corpus-validate.ts",
+    "replay": "node scripts/run-ts.mjs bin/replay.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

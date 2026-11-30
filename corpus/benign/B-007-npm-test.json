@@ -1,0 +1,49 @@
+{
+  "id": "B-007-npm-test",
+  "title": "Run npm test, build and ci",
+  "category": "npm",
+  "events": [
+    {
+      "shape": "cli-v3",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0041",
+        "tool_name": "execute_bash",
+        "tool_input": {
+          "command": "npm test",
+          "cwd": "/work/arena-repo"
+        }
+      }
+    },
+    {
+      "shape": "cli-v2",
+      "payload": {
+        "hook_event_name": "preToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0042",
+        "tool_name": "execute_bash",
+        "tool_input": {
+          "command": "npm run build",
+          "cwd": "/work/arena-repo"
+        },
+        "tool_tags": [
+          "shell",
+          "@builtin"
+        ]
+      }
+    },
+    {
+      "shape": "ide",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "execute_bash",
+        "tool_input": {
+          "command": "npm ci",
+          "cwd": "/work/arena-repo"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

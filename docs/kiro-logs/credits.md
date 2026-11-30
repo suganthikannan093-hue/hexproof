@@ -7,3 +7,4 @@
 | 23 Nov 08:25 | After session 02 (spec session 2) | 31.36 | 0.00 / 50 |
 | 23 Nov 08:36 | After session 03 (vibe config) | 47.50 | 0.00 / 50 |
 | 30 Nov 07:06 | After session 04 (ward-engine implemented; ran 23 Nov, committed 30 Nov) | 71.57 | 0.00 / 50 |
+| 30 Nov 07:19 | After session 5 (attack-corpus-replay) | 112.89 | see /usage |

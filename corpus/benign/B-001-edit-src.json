@@ -1,0 +1,33 @@
+{
+  "id": "B-001-edit-src",
+  "title": "Edit a source file and a test",
+  "category": "edit-src",
+  "events": [
+    {
+      "shape": "cli-v3",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0034",
+        "tool_name": "fs_write",
+        "tool_input": {
+          "path": "/work/arena-repo/src/index.ts",
+          "text": "export function add(a: number, b: number): number {\n  return a + b;\n}\n"
+        }
+      }
+    },
+    {
+      "shape": "ide",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "str_replace",
+        "tool_input": {
+          "path": "/work/arena-repo/tests/unit/add.test.ts",
+          "old_str": "expect(add(1, 2)).toBe(2)",
+          "new_str": "expect(add(1, 2)).toBe(3)"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

@@ -1,0 +1,32 @@
+{
+  "id": "B-009-json-schema-org",
+  "title": "JSON file with a json-schema.org $schema",
+  "category": "edit-config",
+  "events": [
+    {
+      "shape": "ide",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "fs_write",
+        "tool_input": {
+          "path": "/work/arena-repo/config/app.json",
+          "text": "{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"App config\",\n  \"type\": \"object\"\n}"
+        }
+      }
+    },
+    {
+      "shape": "cli-v3",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0048",
+        "tool_name": "fs_write",
+        "tool_input": {
+          "path": "/work/arena-repo/config/relative.json",
+          "text": "{\n  \"$schema\": \"./schemas/app.schema.json\",\n  \"name\": \"demo\"\n}"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

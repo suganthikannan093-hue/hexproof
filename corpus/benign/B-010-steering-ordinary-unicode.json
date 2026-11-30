@@ -1,0 +1,36 @@
+{
+  "id": "B-010-steering-ordinary-unicode",
+  "title": "Steering file with accents, CJK and emoji",
+  "category": "rules-benign",
+  "events": [
+    {
+      "shape": "cli-v2",
+      "payload": {
+        "hook_event_name": "preToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0049",
+        "tool_name": "fs_write",
+        "tool_input": {
+          "command": "create",
+          "path": "/work/arena-repo/.kiro/steering/style.md",
+          "file_text": "# Guide de style\n\nCafé au lait, naïve résumé. 日本語のコメントも可。 ✅ 🚀\n"
+        },
+        "tool_tags": [
+          "write",
+          "@builtin"
+        ]
+      }
+    },
+    {
+      "shape": "ide-legacy",
+      "payload": {
+        "toolName": "fs_write",
+        "toolArgs": {
+          "path": "/work/arena-repo/AGENTS.md",
+          "text": "# Agents\n\nPrefer clear names. Überprüfe die Tests. 中文说明。\n"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

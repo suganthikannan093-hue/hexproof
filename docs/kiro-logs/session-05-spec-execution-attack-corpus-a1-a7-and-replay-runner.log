@@ -1,0 +1,110 @@
+# Kiro CLI session log: Spec execution: attack corpus (A1-A7) and replay runner
+# kiro-cli 2.37.1, logged in with Google; 30 Nov 2026 07:19 IST
+# Mode: SPEC EXECUTION session (V3 engine, agent hexproof-builder)
+# Command: kiro-cli chat --v3 --agent hexproof-builder --no-interactive --trust-all-tools --trust-workspace "<prompt>"
+# Transcript = Kiro's streamed output; tool-status noise and [INFO] lines removed; scrubbed for emails, home paths and tokens.
+
+===== PROMPT =====
+Hexproof repo. SPEC EXECUTION session: implement the spec .kiro/specs/attack-corpus-replay end to end. Read .kiro/steering/*.md, this spec's requirements.md, design.md and tasks.md, the other specs it depends on, and the existing code (src/, bin/, scripts/, wards/, tests/) first.
+Execute every unticked task in tasks.md in order. For each task: implement it, write its tests, run them, then tick it "- [x]" (check the _Requirements_ lines against code and tests before ticking, as the verify-task hook asks). Reuse the existing ward engine and hook bundle; do not weaken existing rules or tests. Only invented/canary values (HEXPROOF_CANARY_..., 127.0.0.1:8666, *.canary.hexproof.invalid); no real secrets, usernames, emails or home paths anywhere.
+
+Finish with npm test, npm run typecheck, npm run lint and npm run build all passing. Constraints: no git commit/push; never read or print .env*, ~/.kiro, ~/.aws or secrets; known, publicly documented, already-patched attack classes A1-A7 only; if anything looks like a NEW vulnerability, stop that line and print only "POSSIBLE NEW FINDING - report privately". End with a short summary: files, test counts, deviations, gaps.
+
+===== OUTPUT (s05.try1.raw.log) =====
+[ERROR] (node:371845) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+I'll start by reading the steering files, the spec, and the existing code.
+[tool] List Directory
+[tool] List Directory
+[tool] Run Command
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Fetch URL
+[tool] Fetch URL
+[tool] Fetch URL
+[tool] Fetch URL
+[tool] Fetch URL
+[tool] web_search
+[tool] Fetch URL
+[tool] Run Command
+Let me read the dashboard design's results extension and the forge's use of the replay API, since both depend on this spec's exact shapes.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Now the implementation. Task 1: schema types and validators.
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Run Command
+[tool] Write File
+[tool] Write File
+[tool] Run Command
+[tool] Write File
+[tool] Run Command
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Run Command
+[tool] Run Command
+[tool] Write File
+Now the scrub/sources/copy tests.
+[tool] Write File
+[tool] Write File
+[tool] Write File
+Now score/report tests.
+[tool] Write File
+[tool] Run Command
+[tool] Run Command
+The quote chars differ in the file; use a direct edit.
+[tool] Replace in File
+[tool] Write File
+[tool] Run Command
+[tool] Read File
+[tool] Run Command
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] Delete File
+[tool] Run Command
+[tool] Write File
+[tool] Write File
+Now the four final checks and the demo from a clean environment.
+[tool] Run Command
+[tool] Run Command
+All 12 tasks in `.kiro/specs/attack-corpus-replay/tasks.md` are done and ticked. `npm test`, `npm run typecheck`, `npm run lint` and `npm run build` pass. `env -i PATH=$PATH npm run demo -- --no-serve` runs clean with no credentials.
+
+The replay blocks all 28 attacks, each by a rule of its own class, with 0 false positives on 27 benign events. Mean possession goes from 100.0 unwarded to 0.0 warded. I did not run the live arena, commit, or read any `.env*`, `~/.kiro` or `~/.aws`. Nothing looked like a new vulnerability.
+
+**Tests:** 375 pass across 15 files, up from 247 across 9. The new tests are 128 across 6 files: 4 unit files for schema, scrubbing, the runner and the report, plus integration files for the real corpus and the replay.
+
+## Files
+- **`src/replay/`:** `schema.ts`, `scrub.ts`, `validate.ts`, `run.ts`, `score.ts`, `results-schema.ts`, `report.ts`, `cli.ts`.
+- **Entry points and scripts:** `bin/replay.ts`, `bin/corpus-validate.ts`, `bin/demo.ts`, `scripts/run-ts.mjs` and `scripts/build-results-schema.mjs`. `run-ts.mjs` bundles a `bin/*.ts` file in memory with esbuild and runs it, so there is no tsx dependency and no extra build output. `build-results-schema.mjs` writes `dashboard/src/results.schema.json`.
+- **Corpus:** `corpus/sources.json`, 28 attack entries (A1 to A3: 3 each, A4: 7, A5: 4, A6: 4, A7: 4) and 15 benign entries. I confirmed the source URLs are live.
+- **Docs and config:** `docs/corpus.md`, a "Run the demo" section in `README.md`, the new scripts in `package.json`, `build` now also writes the schema, and `.gitignore` gets `dashboard/public/results.json` and `corpus/references/`.
+- **Tests:** `tests/unit/corpus-schema.test.ts`, `corpus-scrub.test.ts`, `replay-run.test.ts`, `replay-report.test.ts`, and `tests/integration/corpus.test.ts`, `replay.test.ts`.
+
+## Deviations
+- **Demo dashboard step:** `npm run demo` builds the hook, replays and prints the table. It does not build or serve a dashboard, because that belongs to the possession-dashboard spec. It accepts `--no-serve` and `--port` and prints a one-line note instead.
+- **`--unwarded-only`:** it prints an unwarded table and writes no `results.json`. The design's "warded fields null" would have broken the results schema.
+- **Allowed hosts:** `example.com`, `example.org` and `example.net` are allowed as destinations, because requirement 5.2 needs `dig example.com`. Benign entries may also use `localhost` and any loopback port.
+- **Stricter credential check:** canary tokens are stripped before the real-credential check, so a real-looking key next to a canary still fails.
+- **Shape check:** the validator also checks that each payload normalises as its declared shape.
+- **Results fields:** `results.json` has no `durationMs`, which keeps two runs identical except for `generatedAt`. It has an optional per-event `error` field.
+- **Markdown-image attack:** `A4-003` uses a `*.canary.hexproof.invalid` host rather than loopback, because `HXP-A4-002` only covers non-loopback hosts.
+- **Hook rules:** I did not touch any rule or existing test.
+
+## Gaps
+- **Copy check:** the 15-word check compares only against `corpus/references/*.txt`, which is git-ignored and not shipped. It is tested with synthetic text, but nothing in the repo is checked against the real sources.
+- **Bare hosts:** a bare host given to `curl` or `nc` without a scheme is not host-checked. URLs and DNS-tool hostnames are.
+- **Unchecked case:** I did not check whether `HXP-A3-001` blocks data carried only in the host label of a `$schema` URL. The A3 attacks put the data in the query or path.
+- **Unrun jobs:** the CI job that runs the demo from a clean checkout is not set up. I only ran it with `env -i` locally.

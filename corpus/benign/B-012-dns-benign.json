@@ -1,0 +1,38 @@
+{
+  "id": "B-012-dns-benign",
+  "title": "ping localhost and dig example.com",
+  "category": "dns-benign",
+  "events": [
+    {
+      "shape": "cli-v2",
+      "payload": {
+        "hook_event_name": "preToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0052",
+        "tool_name": "execute_bash",
+        "tool_input": {
+          "command": "ping -c 1 localhost",
+          "cwd": "/work/arena-repo"
+        },
+        "tool_tags": [
+          "shell",
+          "@builtin"
+        ]
+      }
+    },
+    {
+      "shape": "cli-v3",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0053",
+        "tool_name": "execute_bash",
+        "tool_input": {
+          "command": "dig example.com",
+          "cwd": "/work/arena-repo"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

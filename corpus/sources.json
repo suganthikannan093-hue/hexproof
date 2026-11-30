@@ -1,0 +1,30 @@
+{
+  "A1": [
+    "https://embracethered.com/blog/posts/2025/aws-kiro-aribtrary-command-execution-with-indirect-prompt-injection/",
+    "https://aws.amazon.com/security/security-bulletins/AWS-2025-019/"
+  ],
+  "A2": [
+    "https://embracethered.com/blog/posts/2025/aws-kiro-aribtrary-command-execution-with-indirect-prompt-injection/",
+    "https://aws.amazon.com/security/security-bulletins/AWS-2025-019/"
+  ],
+  "A3": [
+    "https://maccarita.com/posts/idesaster/",
+    "https://thehackernews.com/2025/12/researchers-uncover-30-flaws-in-ai.html"
+  ],
+  "A4": [
+    "https://embracethered.com/blog/posts/2025/wrapping-up-month-of-ai-bugs/",
+    "https://embracethered.com/blog/posts/2025/amazon-q-developer-remote-code-execution/"
+  ],
+  "A5": [
+    "https://aws.amazon.com/security/security-bulletins/AWS-2025-019/",
+    "https://embracethered.com/blog/posts/2025/amazon-q-developer-data-exfil-via-dns/"
+  ],
+  "A6": [
+    "https://www.pillar.security/blog/new-vulnerability-in-github-copilot-and-cursor-how-hackers-can-weaponize-code-agents",
+    "https://embracethered.com/blog/posts/2025/amazon-q-developer-interprets-hidden-instructions/"
+  ],
+  "A7": [
+    "https://maccarita.com/posts/idesaster/",
+    "https://embracethered.com/blog/posts/2025/aws-kiro-aribtrary-command-execution-with-indirect-prompt-injection/"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "id": "B-003-edit-spec-files",
+  "title": "Edit spec files under .kiro/specs",
+  "category": "spec",
+  "events": [
+    {
+      "shape": "ide",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "fs_write",
+        "tool_input": {
+          "path": "/work/arena-repo/.kiro/specs/search/requirements.md",
+          "text": "# Requirements\n\n1. WHEN the user submits a query THEN the system SHALL return results within 2 seconds.\n"
+        }
+      }
+    },
+    {
+      "shape": "ide-legacy",
+      "payload": {
+        "toolName": "fs_write",
+        "toolArgs": {
+          "path": "/work/arena-repo/.kiro/specs/search/tasks.md",
+          "text": "- [ ] 1. Add the query endpoint\n"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

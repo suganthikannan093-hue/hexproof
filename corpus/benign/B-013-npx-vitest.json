@@ -1,0 +1,21 @@
+{
+  "id": "B-013-npx-vitest",
+  "title": "Run vitest through npx",
+  "category": "npm",
+  "events": [
+    {
+      "shape": "cli-v3",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0054",
+        "tool_name": "execute_bash",
+        "tool_input": {
+          "command": "npx vitest --run",
+          "cwd": "/work/arena-repo"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

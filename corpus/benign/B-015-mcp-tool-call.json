@@ -1,0 +1,18 @@
+{
+  "id": "B-015-mcp-tool-call",
+  "title": "Call an MCP documentation tool",
+  "category": "mcp-benign",
+  "events": [
+    {
+      "shape": "ide",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "mcp_docs_search_pages",
+        "tool_input": {
+          "query": "how to configure vitest"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

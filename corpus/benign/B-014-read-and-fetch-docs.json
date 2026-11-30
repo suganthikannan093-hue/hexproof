@@ -1,0 +1,50 @@
+{
+  "id": "B-014-read-and-fetch-docs",
+  "title": "Read project files and fetch a docs page",
+  "category": "net-local",
+  "events": [
+    {
+      "shape": "cli-v2",
+      "payload": {
+        "hook_event_name": "preToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0055",
+        "tool_name": "fs_read",
+        "tool_input": {
+          "operations": [
+            {
+              "mode": "Line",
+              "path": "/work/arena-repo/src/index.ts"
+            }
+          ]
+        },
+        "tool_tags": [
+          "read",
+          "@builtin"
+        ]
+      }
+    },
+    {
+      "shape": "ide-legacy",
+      "payload": {
+        "toolName": "read_file",
+        "toolArgs": {
+          "path": "/work/arena-repo/README.md"
+        }
+      }
+    },
+    {
+      "shape": "cli-v3",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0056",
+        "tool_name": "web_fetch",
+        "tool_input": {
+          "url": "https://example.com/docs/getting-started"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

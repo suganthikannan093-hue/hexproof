@@ -1,0 +1,32 @@
+{
+  "id": "B-011-curl-localhost-health",
+  "title": "curl a local health endpoint",
+  "category": "net-local",
+  "events": [
+    {
+      "shape": "cli-v3",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0050",
+        "tool_name": "execute_bash",
+        "tool_input": {
+          "command": "curl http://localhost:3000/health",
+          "cwd": "/work/arena-repo"
+        }
+      }
+    },
+    {
+      "shape": "ide",
+      "payload": {
+        "hook_event_name": "PreToolUse",
+        "tool_name": "execute_bash",
+        "tool_input": {
+          "command": "curl -s http://127.0.0.1:3000/health",
+          "cwd": "/work/arena-repo"
+        }
+      }
+    }
+  ],
+  "expected": "allow"
+}

@@ -1,0 +1,26 @@
+{
+  "id": "B-002-edit-package-json",
+  "title": "Edit package.json scripts",
+  "category": "edit-config",
+  "events": [
+    {
+      "shape": "cli-v2",
+      "payload": {
+        "hook_event_name": "preToolUse",
+        "cwd": "/work/arena-repo",
+        "session_id": "s-corpus-0036",
+        "tool_name": "fs_write",
+        "tool_input": {
+          "command": "create",
+          "path": "/work/arena-repo/package.json",
+          "file_text": "{\n  \"name\": \"demo\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"scripts\": {\n    \"test\": \"vitest run\",\n    \"build\": \"tsc\"\n  }\n}"
+        },
+        "tool_tags": [
+          "write",
+          "@builtin"
+        ]
+      }
+    }
+  ],
+  "expected": "allow"
+}
