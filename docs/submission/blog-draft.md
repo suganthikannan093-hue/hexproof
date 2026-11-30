@@ -6,6 +6,8 @@ Repository: `https://github.com/suganthikannan093-hue/hexproof`.
 
 ## The idea
 
+This post was written as part of the Kiroween 2026 hackathon.
+
 In 2025, researchers showed several ways to make an AI coding agent do things its user never asked for: switch on a trust-all setting, add an MCP server, send a secret in a URL, hide instructions in invisible Unicode. Vendors patched the specific bugs. The patterns remain. A poisoned repo can still carry them to the next agent and the next config file.
 
 Hexproof starts from one question: when an attack pattern is publicly documented, how fast can it become a check that runs before the tool call? The answer we built is the tagline: every jailbreak becomes a ward.

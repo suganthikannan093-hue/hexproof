@@ -2,9 +2,11 @@
 
 **Every jailbreak becomes a ward.** Hexproof turns a known prompt-injection attack on an AI coding agent into a deterministic Kiro PreToolUse hook rule, replays the same call, and stamps it `HEXPROOF BLOCKED`.
 
+**Who it's for.** Teams that run AI coding agents on untrusted repositories — a cloned issue, a vendor sample, a student submission, or any tree the agent did not write itself.
+
 ![Story step 5: the same call, replayed against the forged ward, stamped HEXPROOF BLOCKED](docs/screenshots/story-5-blocked.png)
 
-Built with Kiro for the Kiroween 2026 hackathon (Frankenstein category). Everything runs offline: no Kiro login, no AWS account, no network.
+Built with Kiro for the Kiroween 2026 hackathon (Frankenstein category). Everything runs offline: no Kiro login, no AWS account, no network. A static dashboard, with the recorded replay baked in, is at [https://suganthikannan093-hue.github.io/hexproof/](https://suganthikannan093-hue.github.io/hexproof/).
 
 ## The story in 5 steps
 
@@ -30,6 +32,7 @@ npm install && npm run demo
 | --- | --- |
 | `npm run demo` | Everything above, then serves the dashboard. |
 | `npm run demo:ci` | The same without the server. Use it in CI. |
+| `npm run build:site` | Builds a standalone static dashboard into `site/` (results baked in, Vite base `/hexproof/`). Published from the `gh-pages` branch to [GitHub Pages](https://suganthikannan093-hue.github.io/hexproof/). |
 | `npm run smoke` | Loads the built dashboard in headless Chrome (`/usr/bin/google-chrome`, override with `HEXPROOF_CHROME`; nothing is downloaded), checks it, and writes screenshots to `docs/screenshots/`. Run `npm run demo:ci` first. Not part of `npm test`. |
 | `npm run forge:demo` | The held-out attack becomes a ward, in a temp demo root. Shipped rules are not touched. |
 | `npm run pbt:planted-gap` | Weakens one rule in a temp copy and shows the property suite fail on it (`GAP CAUGHT`). |

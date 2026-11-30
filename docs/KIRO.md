@@ -4,6 +4,26 @@ Kiro wrote the specs, the code, the tests, the agents, the hooks and the power. 
 
 Numbers come from runs of `npm run demo:ci` and `npm test` on the final tree: 28 attacks in 7 classes, 11 wards, 26 benign entries with 45 events, 0 false positives, 1012 tests in 53 files (157 in the property suite).
 
+## Answers to the judging questions
+
+Direct answers. Paths and details are in the sections below.
+
+**IDE vs CLI.** Everything was built with `kiro-cli` 2.37.1 on the V3 engine, not the Kiro IDE. Hooks, the power and the MCP server have not been exercised inside a running IDE. The footage still to record on the owner's machine is listed in `docs/submission/video-script.md`. See [What we would do with Kiro IDE](#what-we-would-do-with-kiro-ide).
+
+**Custom agents.** Four agents live in `.kiro/agents/`. `hexproof-builder` implemented the specs (sessions 04 to 11 and 14). `fp-auditor` ran the false-positive review (session 12). `warden` acted on that review (session 13). `hexer` is configured and has not been run. Each has a write scope and denies for `.env*`, `~/.kiro` and `~/.aws`. See [Custom agents](#custom-agents).
+
+**Hooks.** Development hooks in `.kiro/hooks/` rerun tests when a ward changes, replay the corpus when it changes, verify a task before a box stays ticked, block reads of secret paths, and dogfood this repo's own ward hook. The product itself is a PreToolUse hook, `dist/ward-hook.mjs`. Because Kiro fails open on any exit code other than 2, the hook fails closed. In session 12 the dogfood hook blocked the auditor's first write of its review. See [Hooks](#hooks).
+
+**Spec vs vibe.** Spec mode was used when the shape had to be agreed before any code existed (sessions 01 and 02, and the spec-execution sessions 04 to 09). Vibe mode was used for open-ended setup and artefacts: agents and hooks (03), video footage (10), docs (11), the warden fixes (13) and the number refresh (14). Session 12 was a review session. See [Spec sessions and vibe sessions](#spec-sessions-and-vibe-sessions).
+
+**Steering strategy.** Seven files in `.kiro/steering/`. Four are always on (product, stack, layout, A1 to A7 safety limits). `wards.md` and `corpus.md` load when those paths change and hold rules such as "when a rule blocks a benign event, narrow the rule; never delete the benign event". `arena.md` is manual and unused. Steering stopped Kiro re-arguing those decisions each session. See [Steering](#steering).
+
+**MCP.** A stdio server, `dist/hexproof-mcp.mjs`, exposes `check_tool_call`, `scan_repo`, `list_wards` and `replay_attack`. It makes no network calls. It is registered in `.kiro/settings/mcp.json`. See [MCP](#mcp).
+
+**Property tests catching issues.** The suite found a loopback canary-in-URL gap, a fullwidth-letter fold bug, a canary leak in the MCP scanner, and false positives later confirmed by the auditor (Persian, Hebrew and Indic joiners, URLs in prompt fields, fixture bearer tokens, `ping $(hostname)`). A meta test removes each rule in turn. `npm run pbt:planted-gap` weakens `wget` on a temp copy and prints `GAP CAUGHT`. See [Property-based testing](#property-based-testing).
+
+**Powers.** `power/hexproof/` follows the Agent Plugins layout. The `install-wards` skill copies the hook into a workspace, checks a SHA-256 and runs an inert self-test. Kiro does not document hooks as a power component, so the skill installs the hook; the power does not register it by itself. This has not been confirmed in a running IDE. See [The power](#the-power).
+
 ## Specs: 7 written, 6 implemented, 1 cut
 
 Specs live in `.kiro/specs/<name>/` as `requirements.md` (EARS acceptance criteria), `design.md` (diagrams, interfaces, correctness properties) and `tasks.md` (checkbox task list that cites requirement numbers).

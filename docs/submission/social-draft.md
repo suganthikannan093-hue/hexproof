@@ -2,23 +2,37 @@
 
 DRAFT, not posted. Written for the Kiroween 2026 hackathon. Every variant starts with the hashtag.
 
+**Rewrite each draft in your own voice before posting.** The wording below is a starting point, not a finished post.
+
 ## X (under 280 characters)
+
+Character counts below treat a URL as 23 characters, as X does.
 
 ### X-1
 
+Attach: `docs/video-assets/blocked-stamp-closeup.png`
+
 ```
-#KiroweenHackathon26 Hexproof: every jailbreak becomes a ward. A known attack hits the canary, a ward is forged offline, the same call gets HEXPROOF BLOCKED. Favourite Kiro bit: spec tasks tied to requirements. It made "done" mean evidence. https://github.com/suganthikannan093-hue/hexproof
+#KiroweenHackathon26 Hexproof: every jailbreak becomes a ward. A known attack hits the canary, a ward is forged, the same call gets HEXPROOF BLOCKED. Kiro changed how I build: I write the contract first, and "done" now means evidence. https://github.com/suganthikannan093-hue/hexproof
 ```
+
+Counted: 258 characters with the URL as 23.
 
 ### X-2
 
+Attach: `docs/video-assets/story-autoplay.mp4`
+
 ```
-#KiroweenHackathon26 Built Hexproof with Kiro: a deterministic PreToolUse hook that blocks 7 known, patched agent-attack classes. Favourite thing: hooks. I stopped trusting "it works" and let a hook run the tests on every rule change. https://github.com/suganthikannan093-hue/hexproof
+#KiroweenHackathon26 Built Hexproof with Kiro: a deterministic PreToolUse hook that blocks 7 known, patched agent-attack classes. Kiro changed how I work: I stopped trusting "it works" and let a hook run the tests on every rule change. https://github.com/suganthikannan093-hue/hexproof
 ```
+
+Counted: 259 characters with the URL as 23.
 
 ## LinkedIn
 
 ### LinkedIn-1
+
+Attach: `docs/video-assets/story-autoplay.mp4`
 
 ```
 #KiroweenHackathon26
@@ -39,6 +53,8 @@ Repository: https://github.com/suganthikannan093-hue/hexproof
 ```
 
 ### LinkedIn-2
+
+Attach: `docs/video-assets/blocked-stamp-closeup.png`
 
 ```
 #KiroweenHackathon26

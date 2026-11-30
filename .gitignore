@@ -12,3 +12,4 @@ dashboard/public/planted-gap.json
 dashboard/dist/
 .hexproof/
 src/mcp/generated/
+site/
