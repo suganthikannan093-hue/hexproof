@@ -1,10 +1,10 @@
 # Judging video: build notes
 
-Status: a preview cut exists (2:33, 1920x1080 H.264, AAC). Not uploaded yet; the YouTube link will be added to `devpost.md` after upload.
+Status: the final cut exists (2:34, 1920x1080 H.264, AAC), with the owner's Kiro IDE clips. Not uploaded yet; the YouTube link will be added to `devpost.md` after upload.
 
 - Narration: OpenAI `gpt-4o-mini-tts`, stock voice `marin`. No music. Two short low "thump" sounds on the stamp moments are synthesized with ffmpeg.
 - Footage is real screen recording: the live offline dashboard at https://suganthikannan093-hue.github.io/hexproof/ (headful Chrome in Xvfb, captured with ffmpeg), and terminal runs of `npm run forge:demo`, `npm run pbt:planted-gap` and `npm run demo` (asciinema, rendered with agg). Every number on screen comes from those runs.
-- 1:31 to 2:21 is reserved for the owner's three Kiro IDE clips (`ide-specs-panel`, `ide-save-hook-ward-change`, `ide-hooks-and-power`; see `video-script.md`). Until they exist, the preview fills that slot with the repo's `.kiro/` specs and hooks, `power/hexproof`, `docs/kiro-logs` and the hook's real test command, labelled on screen as temporary fill and not as the Kiro IDE.
+- 1:31 to 2:22 uses the owner's three Kiro IDE screen recordings (no audio, narration describes only what they show; the save-hook clip is sped up 1.2x and labelled).
 
 | Time | Shot |
 | --- | --- |
@@ -16,7 +16,7 @@ Status: a preview cut exists (2:33, 1920x1080 H.264, AAC). Not uploaded yet; the
 | 0:52 | Story steps 4 and 5: forged rule JSON, replay BLOCKED |
 | 1:06 | Terminal: `npm run pbt:planted-gap`, GAP CAUGHT |
 | 1:19 | Dashboard tour: summary, attack grid, an A6 hidden-Unicode card |
-| 1:31 | Kiro IDE: specs (owner clip) |
-| 1:49 | Kiro IDE: save `wards/rules/hxp-a4-001.json`, `pbt-on-ward-change` runs the tests (owner clip) |
-| 2:05 | Kiro IDE: hooks panel and the Hexproof power (owner clip) |
-| 2:21 | Terminal: `npm run demo` (2x), then the end card |
+| 1:31 | Kiro IDE: the ward-engine spec, requirements, design and task list with tasks complete |
+| 1:47 | Kiro IDE: Kiro appends a blank line to `wards/rules/hxp-a4-001.json`; `secret-guard` runs on the read and the edit triggers `pbt-on-ward-change` |
+| 2:05 | Kiro IDE: hooks panel, `hexproof` MCP server connected (4 tools), Powers panel |
+| 2:22 | Terminal: `npm run demo` (2x), then the end card |
