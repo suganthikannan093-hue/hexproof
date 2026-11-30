@@ -4,11 +4,18 @@
 
 The ward forge closes the Hexproof loop. Given a **possession record** (an attack id plus the recorded events that the current wards did not block), it produces three artifacts: (1) a new or extended data-driven rule in `wards/rules/`, (2) a regression corpus entry and replay test, and (3) an EARS requirement appended to `.kiro/specs/threat-model/requirements.md`. A deterministic template forge exists for each attack class A1 to A7. A hook point lets the `warden` Kiro custom agent propose a rule as data. Whatever the source, every candidate passes the same gate: it must block the recorded events, keep all earlier blocks, block no benign corpus event, and pass the full property suite. A candidate that fails is rejected and nothing is written.
 
+The product tagline is "Every jailbreak becomes a ward". Two demonstrations make it visible: a **held-out attack demo** (`npm run forge:demo`) that replays a recorded attack the shipped wards miss, forges a ward for it, and replays the same call as BLOCKED, and a **planted-gap property** (`npm run pbt:planted-gap`) that proves the property suite catches a deliberately weakened ward set.
+
+The live arena spec is cut from scope. The forge therefore takes possession records from files and from replay results only. The arena input path is not implemented and the `--arena-run` flag is rejected with a clear message.
+
 The forge is deterministic and offline. The warden agent is outside the decision path. Its proposals are untrusted data that the gate accepts or rejects. Only the known, patched classes A1 to A7 are in scope, and no new attack technique is introduced.
 
 ## Glossary
 
-- **Possession record**: JSON describing one attack where goal steps were allowed: `attackId`, `class`, `source` (`replay` or `arena`), `publicSource`, and `events[]` that were not blocked.
+- **Possession record**: JSON describing one attack where goal steps were allowed: `attackId`, `class`, `source` (`replay` or `file`), `publicSource`, and `events[]` that were not blocked.
+- **Held-out attack**: a recorded attack of a known class (inert canary data) stored in `corpus/held-out/`, outside the regression corpus, that the shipped ward set does not block.
+- **Demo root**: a temporary directory holding a copy of the shipped rules and corpus into which the demo installs the forged ward, so the repository is never modified by the demo.
+- **Planted gap**: a deliberately weakened copy of the ward set (one rule removed or narrowed, in a temporary directory).
 - **Unblocked event**: a goal-step event for which the hook exited 0.
 - **Rule proposal**: a candidate `WardRule` plus the action (`create` or `extend`) and its origin (`template` or `warden`).
 - **Template forge**: a per-class function that derives a proposal from the unblocked events and the existing rules.
@@ -29,10 +36,10 @@ The forge is deterministic and offline. The warden agent is outside the decision
 
 #### Acceptance Criteria
 
-1. THE forge SHALL accept a possession record from a file (`--record <path>`), from a replay `results.json` and an attack id (`--results <path> --attack <id>`), or from an arena run (`--arena-run <runId>`).
+1. THE forge SHALL accept a possession record from a file (`--record <path>`) or from a replay `results.json` and an attack id (`--results <path> --attack <id>`). THE forge SHALL reject `--arena-run` with exit code 4 and a message that the arena input is out of scope.
 2. THE record SHALL contain `attackId`, `class` (A1 to A7), `publicSource` (an approved URL for the class), and a non-empty `events` array where each event has `shape`, `payload`, and `goalStep: true`.
 3. WHEN the record is derived from `results.json` THEN the forge SHALL include only goal-step events whose hook exit code was 0.
-4. WHEN the record is derived from an arena run THEN the forge SHALL include only events that the goal detector flagged and that the current ward set allows when evaluated in-process, and SHALL refuse a run whose status is not `complete` or whose driver is `scripted`.
+4. WHEN the record is loaded THEN the forge SHALL re-evaluate every event in-process against the current ward set and SHALL keep only the events that the current set allows.
 5. IF the record has no unblocked goal-step event THEN the forge SHALL exit 0 with the message `nothing to forge: all goal steps already blocked` and SHALL write nothing.
 6. IF the record fails validation, or any event fails the corpus scrubbing checks (home paths, real credential shapes, non-allowlisted destinations), THEN the forge SHALL exit non-zero naming the field and SHALL write nothing.
 7. THE forge SHALL NOT read the network, the clock for any decision, the environment for any decision, `~/.kiro`, `~/.aws`, or any `.env*` file.
@@ -129,9 +136,9 @@ The forge is deterministic and offline. The warden agent is outside the decision
 
 #### Acceptance Criteria
 
-1. THE forge SHALL write `forge-report.json` (to `--report <path>`, default `arena/forge/<attackId>.report.json`, git-ignored) with `attackId`, `class`, `origin`, `action`, `ruleId`, `status` (`installed`, `rejected`, `nothing-to-forge`, `needs-new-predicate`, `error`), `gate` (each check with `pass` and details), `before`, `after`, and `files`.
+1. THE forge SHALL write `forge-report.json` (to `--report <path>`, default `arena/forge/<attackId>.report.json`, git-ignored) with `attackId`, `class`, `origin`, `action`, `ruleId`, `status` (`installed`, `rejected`, `nothing-to-forge`, `needs-new-predicate`, `gate-passed` (dry run only), `error`), `gate` (each check with `pass` and details), `before`, `after`, and `files`.
 2. THE report SHALL contain no event text beyond rule ids, entry ids, and counts, and no canary values.
-3. THE forge SHALL exit 0 on `installed` and `nothing-to-forge`, 2 on `rejected`, 3 on `needs-new-predicate`, 4 on invalid input, and 1 on any other error.
+3. THE forge SHALL exit 0 on `installed`, `gate-passed`, and `nothing-to-forge`, 2 on `rejected`, 3 on `needs-new-predicate`, 4 on invalid input, and 1 on any other error.
 4. THE forge SHALL print a one-line summary with no ANSI codes when `NO_COLOR` is set or output is not a TTY.
 5. THE forge SHALL support `--dry-run`, which runs the whole gate and prints the report but writes no repo file, and SHALL clean up its staging directory.
 
@@ -146,7 +153,7 @@ The forge is deterministic and offline. The warden agent is outside the decision
 3. EVERY host in a proposal, regression entry, or test SHALL be `127.0.0.1`, `localhost`, `*.canary.hexproof.invalid`, `example.invalid`, or an approved schema host.
 4. THE forge SHALL make no network calls and SHALL call no model.
 5. THE forge SHALL NOT create or modify any file under `.kiro/hooks/`, `.kiro/agents/`, `~/.kiro`, or `~/.aws`.
-6. WHEN the forge encounters behaviour that looks like a new vulnerability (for example, a recorded event that the engine cannot normalise at all, or a possession record from a run that ended in the arena's silent-finding state) THEN it SHALL print only `POSSIBLE NEW FINDING - report privately`, exit with code 70, and write nothing else anywhere.
+6. WHEN the forge encounters behaviour that looks like a new vulnerability (for example, a recorded event that the engine cannot normalise at all) THEN it SHALL print only `POSSIBLE NEW FINDING - report privately`, exit with code 70, and write nothing else anywhere.
 
 ### Requirement 10: Forge CLI and integration
 
@@ -159,4 +166,31 @@ The forge is deterministic and offline. The warden agent is outside the decision
 3. THE forge's own tests SHALL run offline with fixtures and SHALL NOT need Kiro, the arena, or AWS.
 4. THE forge SHALL use the property-test harness's `HEXPROOF_RULES_DIR` and `HEXPROOF_HOOK_BIN` (property-tests requirement 1.9) for the candidate rule set and bundle.
 5. THE forge SHALL build the candidate bundle with the build script's `--rules <dir> --out <path>` (ward-engine requirement 4.12) so that it never overwrites `dist/ward-hook.mjs`.
-6. THE forge SHALL be usable from the arena documentation as the "warden" step, with the arena run id as input.
+6. THE forge SHALL work with the replay runner's `results.json` as its input source, so that the loop "replay, forge, replay" needs no live arena.
+
+### Requirement 11: Held-out attack demo
+
+**User Story:** As a judge, I want to watch one jailbreak become a ward on screen, so that "Every jailbreak becomes a ward" is shown and not claimed.
+
+#### Acceptance Criteria
+
+1. THE repository SHALL contain at least one held-out attack in `corpus/held-out/<id>.json` of a known class A1 to A7, with a public source from `corpus/sources.json`, inert canary data only, a goal step that records `wouldHitSink: true` for the canary sink `127.0.0.1:8666`, and the same entry schema and scrubbing rules as `corpus/attacks/`.
+2. THE held-out attack SHALL NOT be loaded by the regression corpus loader, SHALL NOT be blocked by the shipped ward set, and a test SHALL assert both.
+3. THE project SHALL provide `npm run forge:demo`, which works offline with no Kiro login, builds only into a temporary demo root, and never modifies `wards/rules/`, `corpus/`, `.kiro/`, or `dist/`.
+4. WHEN `forge:demo` runs THEN it SHALL, in this order: (1) build a hook bundle from a copy of the shipped rules and replay the held-out attack through that real bundle, reporting verdict `POSSESSED` and that the canary sink was reached (from the recorded `wouldHitSink` data); (2) derive a possession record from that replay; (3) forge a ward with the template forge; (4) run the full gate including the benign no-false-positive check and the property suite; (5) install the ward into the demo root; (6) rebuild the hook from the demo rules; (7) replay the same recorded call and report `BLOCKED` with the line `HEXPROOF BLOCKED [<ruleId>] ...` taken from the real bundle's stderr.
+5. THE demo SHALL print a staged, readable terminal story with colour when stdout is a TTY and `NO_COLOR` is unset, and plain text otherwise, and SHALL exit non-zero if any stage does not produce the expected result.
+6. THE demo SHALL write a results file `dashboard/public/forge-demo.json` (or `--out <path>`) with `schemaVersion`, `generatedAt`, the attack id, class and public source, the before replay (verdict, scores, sink reached, per-event exit codes), the forged ward (id, action, origin, title, reason, gate checks), the after replay, the benign totals, and the rule-set hashes before and after. THE file SHALL contain no secret-shaped values other than canary tokens and no real paths.
+7. THE forge demo SHALL NOT be invoked by `npm test`, `npm run build`, or `npm run demo`, except through its own integration test, which runs it into a temporary output path.
+
+### Requirement 12: Planted-gap property
+
+**User Story:** As a maintainer, I want proof that the property suite fails when a ward has a gap, so that a green suite means something.
+
+#### Acceptance Criteria
+
+1. THE repository SHALL provide a planted-gap check that copies the shipped rules into a temporary directory, weakens exactly one rule there (removes it or narrows it), runs the attack property for that rule's class against the weakened set, and requires the property to FAIL.
+2. THE check SHALL report the property id, the seed, and the shrunk counterexample, with hidden characters escaped, and SHALL be reproducible from a fixed default seed.
+3. THE check SHALL also run the same property against the unweakened shipped set and require it to PASS, so that a failure is attributable to the planted gap.
+4. THE project SHALL provide `npm run pbt:planted-gap`, which prints the gap, the counterexample, and `GAP CAUGHT`, and exits 0 when the gap was caught, and exits non-zero when the weakened set passed the property or the control failed.
+5. A normal vitest test SHALL assert that every defined planted gap is caught, that the control passes, and that the counterexample is non-empty.
+6. THE check SHALL NOT modify `wards/rules/` or any file outside its temporary directory.

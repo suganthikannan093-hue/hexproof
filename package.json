@@ -16,7 +16,10 @@
     "build": "node scripts/build-hook.mjs && node scripts/build-results-schema.mjs",
     "demo": "node scripts/run-ts.mjs bin/demo.ts",
     "corpus:validate": "node scripts/run-ts.mjs bin/corpus-validate.ts",
-    "replay": "node scripts/run-ts.mjs bin/replay.ts"
+    "replay": "node scripts/run-ts.mjs bin/replay.ts",
+    "forge": "node scripts/run-ts.mjs bin/forge.ts",
+    "forge:demo": "node scripts/run-ts.mjs bin/forge-demo.ts",
+    "pbt:planted-gap": "node scripts/run-ts.mjs bin/pbt-planted-gap.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

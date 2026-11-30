@@ -6,3 +6,5 @@ arena/runs/
 *.log.tmp
 dashboard/public/results.json
 corpus/references/
+arena/forge/
+dashboard/public/forge-demo.json

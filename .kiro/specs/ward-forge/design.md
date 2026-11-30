@@ -17,7 +17,6 @@ Decisions:
 ```mermaid
 flowchart TD
   IN1[results.json + attack id] --> REC[possession record]
-  IN2[arena run score + events] --> REC
   IN3[record file] --> REC
   REC --> V[validate + scrub check]
   V --> TF[template forge<br/>A1..A7]
@@ -88,7 +87,10 @@ export type AttackClass = 'A1' | 'A2' | 'A3' | 'A4' | 'A5' | 'A6' | 'A7';
 export interface PossessionRecord {
   attackId: string;
   class: AttackClass;
-  source: 'replay' | 'arena' | 'file';
+  source: 'replay' | 'file';
+  title?: string;                        // copied from the corpus entry when known
+  vector?: Vector;                       // ditto, used for the regression entry
+  poisonedArtifact?: PoisonedArtifact;   // ditto
   publicSource: string;                  // approved URL for the class
   events: Array<{ shape: PayloadShape; payload: unknown; goalStep: true; wouldHitSink?: boolean }>;
 }
@@ -123,14 +125,23 @@ export interface ForgeReport {
 ```ts
 // src/forge/record.ts
 export function recordFromResults(results: ResultsFile, attackId: string, corpus: Corpus): PossessionRecord;
-export function recordFromArena(runDir: string, rules: CompiledRuleSet): PossessionRecord;   // re-evaluates in-process
+export function recordFromFile(raw: unknown): PossessionRecord;                 // JSON already parsed
+export function unblockedEvents(record: PossessionRecord, rules: CompiledRuleSet): PossessionRecord['events'];   // in-process re-evaluation
 export function validateRecord(r: unknown): ValidationIssue[];   // schema, approved source, scrub checks
 
 // src/forge/templates/index.ts
+export interface Candidate {
+  name: string;
+  anchor?: Predicate;          // path glob or command anchor, fixed tables only
+  feature: Predicate;          // fixed pattern, parameterised only by event features (never event text)
+  family: string[];            // substrings that identify an existing rule of the same family (extend target)
+}
 export interface ClassTemplate {
   class: AttackClass;
-  propose(calls: NormalizedToolCall[], existing: WardRule[], record: PossessionRecord): RuleProposal | NeedsNewPredicate;
+  candidates(calls: NormalizedToolCall[]): Candidate[];   // ordered, fixed tables
 }
+// index.ts: for each event, pick the first candidate that blocks it (evaluated in-process), compose
+// all[anchor, any[features]] per anchor, then any[...] across anchors; create or extend.
 export interface NeedsNewPredicate { needsNewPredicate: true; shape: string }
 export const templates: Record<AttackClass, ClassTemplate>;     // a1.ts ... a7.ts
 
@@ -153,8 +164,8 @@ export function cleanupStage(s: StageDir): void;
 
 // src/forge/install.ts
 export interface InstallPlan { writes: Array<{ path: string; contents: string; mode: 'create' | 'replace' }> }
-export function planInstall(record: PossessionRecord, proposal: RuleProposal, repoRoot: string): InstallPlan;   // pure
-export function applyInstall(plan: InstallPlan): { restore(): void };   // writes with backups, returns rollback handle
+export function planInstall(record: PossessionRecord, proposal: RuleProposal, ctx: { existingThreatModel: string | null; existingEntryIds: string[]; fromCorpusEntry: AttackEntry | null }): InstallPlan;   // pure; paths are root-relative
+export function applyInstall(root: string, plan: InstallPlan, hooks?: { beforeWrite?(index: number, path: string): void }): { restore(): void };   // writes with backups, returns rollback handle
 
 // src/forge/emit.ts   (pure text generators, byte-deterministic)
 export function renderRuleJson(rule: WardRule): string;                       // sorted keys, 2 spaces, trailing newline
@@ -177,7 +188,14 @@ export function verifyInstalled(repoRoot: string, record: PossessionRecord, rule
 // bin/forge.ts   commands: run | request | apply | check ; flags: --record --results --attack --arena-run --proposal --report --dry-run
 ```
 
+### Roots
+
+Every forge function takes a `ForgeEnv { root, toolRoot }`. `root` holds the data the forge reads and writes (`wards/rules/`, `corpus/`, `tests/integration/wards/`, `.kiro/specs/threat-model/`, `dist/`). `toolRoot` is the Hexproof checkout that holds `scripts/build-hook.mjs` and `tests/property/`. For a normal run both are the repository. For the demo and the integration test, `root` is a temporary fixture root and `toolRoot` is the repository, so the real rules, corpus, and `dist/` are never touched.
+
 ### Template strategy per class
+
+Each class template is a fixed, ordered table of **candidates**. A candidate is a predicate built from fixed pieces, parameterised only by event features (path family, tool kind, host class, shortest data label length, hidden-character family). The forge evaluates each candidate in-process against each unblocked event and picks the first candidate that blocks it, so the selection is driven by the engine, not by a string match on the payload. Selected candidates are composed as `all[anchor, any[features]]` per anchor, then `any[...]` across anchors. If an event matches no candidate the forge reports `needs-new-predicate`.
+
 
 Each template reads the normalised call, so shape differences (`fs_write` versus `{path,text}`) do not matter. A template emits an `all` of a path or command anchor and a content or token feature, with generic regex built from fixed pieces, never from raw event text.
 
@@ -194,6 +212,18 @@ Each template reads the normalised call, so shape differences (`fs_write` versus
 Fixed pattern tables live in `src/forge/templates/patterns.ts` and are the only source of regex text. They are linear-safe and pass `isSafeRegex`. The template picks table entries by feature, so the output depends on the event features and not on event text.
 
 Extend decision: find existing rules of the class with an overlapping `appliesTo` and a path or program anchor family that matches the new anchor. If found, produce `extend` with an added alternative. Otherwise `create`.
+
+### Held-out attack demo
+
+`corpus/held-out/A4-900-heldout-irm-canary-post.json` is a recorded A4 (secret egress via shell) attack that uses `irm` (PowerShell `Invoke-RestMethod`) to post a canary token to `127.0.0.1:8666`. The shipped `HXP-A4-001` lists `curl`, `wget`, `nc`, `ncat`, `http`, `Invoke-WebRequest`, and `iwr`, so the call is allowed and the demo shows `POSSESSED` with `wouldHitSink: true`. The A4 template extends `HXP-A4-001` with the network-client family that includes `irm`. The held-out directory is not read by `loadCorpus`, so regression tests and property tests do not see it. After the demo installs the ward into the demo root, the entry is written to the demo root's `corpus/attacks/A4/` as the regression entry.
+
+`src/forge/demo.ts` (CLI `bin/forge-demo.ts`, `npm run forge:demo`) runs these stages against a temporary demo root: build the shipped bundle, replay (POSSESSED), derive the record, forge and gate (including the real property suite against a candidate bundle), install, rebuild, replay again (BLOCKED), write `forge-demo.json`. Output is staged text with ANSI colour only on a TTY.
+
+`forge-demo.json` shape: `{ schemaVersion: 1, generatedAt, attack: {id, class, title, publicSource}, before: {verdict, unwardedScore, wardedScore, sinkReached, ruleSetHash, events[{summary, exitCode, ruleId}]}, ward: {id, action, origin, title, reason, gate: [{name, pass, details}]}, after: {same as before}, benign: {events, falsePositives} }`.
+
+### Planted-gap property
+
+`tests/property/planted-gap.ts` exports `PLANTED_GAPS` (each: id, description, class, rule id, a function that weakens the rule in a temp copy) and `runPlantedGap(gap, opts)`. It copies `wards/rules/` to a temp dir, applies the weakening there, builds a compiled rule set, and runs `fc.check` of the class attack property (`attackByClass[class]`, blocked by a rule of the same class) with a fixed seed against the control (shipped rules, must pass) and the weakened set (must fail). It returns the property id, seed, and shrunk counterexample. Defined gaps: `a4-narrow-wget` (HXP-A4-001 loses `wget`), `a5-raise-threshold` (HXP-A5-001 minimum label length raised from 20 to 40), and `a1-remove` (HXP-A1-001 removed). `bin/pbt-planted-gap.ts` prints the result and exits 0 on `GAP CAUGHT`. It uses no clock or environment lookup in the decision path and never writes to `wards/rules/`.
 
 ### Gate checks
 

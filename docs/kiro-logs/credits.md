@@ -10,3 +10,4 @@
 | 30 Nov 07:19 | After session 5 (attack-corpus-replay) | 112.89 | see /usage |
 | 30 Nov 07:21 | After session 6 (property-tests) | 118.22 | see /usage |
 | 30 Nov 07:43 | After session 06 resumed (property-tests 12/12) | 173.43 | see /usage |
+| 30 Nov 08:08 | After session 7 (ward-forge) | 256.66 | see /usage |
