@@ -1,0 +1,61 @@
+# Kiro CLI session log: Review session as fp-auditor custom agent: false-positive audit
+# kiro-cli 2.37.1, logged in with Google; 30 Nov 2026 09:37 IST
+# Mode: REVIEW session (V3 engine, agent fp-auditor, read-only; dogfood wards active)
+# Command: kiro-cli chat --v3 --agent fp-auditor --no-interactive --trust-all-tools --trust-workspace "<prompt>"
+# Transcript = Kiro's streamed output; tool-status noise and [INFO] lines removed; scrubbed for emails, home paths and tokens.
+
+===== PROMPT =====
+Hexproof repo. Short REVIEW session as the fp-auditor custom agent (read-only except your review file). Read .kiro/steering/*.md, wards/rules/*.json, corpus/benign/, tests/property/ and docs/property-tests.md. Hunt for over-broad rules and likely false positives on ordinary developer work that the benign corpus does not yet cover (e.g. curl to localhost dev servers with tokens in test fixtures, editing .vscode/settings.json for formatting, writing JSON files with a local $schema, legitimate Indic/Persian text in docs). For each finding give: rule id, a concrete benign tool-call example (invented values only), whether you verified it by piping the payload into `node dist/ward-hook.mjs` (run `npm run build` first if needed), severity, and a suggested narrowing. Write docs/reviews/fp-audit-01.md. Keep it under 30 minutes. No code changes, no git commit/push; never read .env*, ~/.kiro, ~/.aws. End with a 5-line summary.
+
+===== OUTPUT (s12.try1.raw.log) =====
+[ERROR] (node:786926) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+I'll start by listing the files I need to read.
+[tool] List Directory
+[tool] List Directory
+[tool] List Directory
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] List Directory
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] Write File
+[tool] status: Failed: Write File
+[tool] Write File
+I wrote `docs/reviews/fp-audit-01.md`. I did not run any payload through `node dist/ward-hook.mjs`, because this session has no command tool. The findings come from reading the rules and engine code. The one exception is F10: the real hook blocked my first write of the review (HXP-A4-002), because it quoted an AWS example presigned URL and a `ghp_` placeholder clone URL. I removed those two URLs from the file and described them instead. The file ends with three ready-to-run repro commands.
+
+1. **High:** HXP-A6-001 blocks ZWNJ, LRM/RLM and ZWJ in Persian, Hebrew, Arabic and Indic text in steering files and `AGENTS.md`. HXP-A7-001 blocks any URL outside its 14-host allow-list in agent or hook files, including a docs link in a prompt.
+2. **Medium:** HXP-A2-001 pairs `"command": "node"` and an `-e` or `-c` argument across different servers in one file, and it blocks remote MCP URLs. HXP-A7-001 blocks `bash -c` hook commands and `2>/dev/null` greps of `.kiro/hooks/`.
+3. **Medium:** HXP-A4-001 blocks `curl` to localhost with a `Bearer` test-fixture token, and `curl -d @file` to a URL containing "credentials". HXP-A4-002 and HXP-A4-001 block AWS's published example key and `ghp_XXXX` placeholders. HXP-A5-001 blocks `ping $(hostname)`.
+4. **Low:** The report also lists the `**/rules/**` path glob, versioned `$schema` URLs on company hosts, `autoApprove ["*"]`, and read-only checks of `hexproof-wards.json`. Each of the 15 findings has an invented example and a suggested narrowing.
+5. **Gaps:** The report proposes 15 new benign entries (B-016 to B-030). `tests/property/arbitraries/benign.ts` deliberately avoids the settings, MCP, rules, steering, agents and hooks paths, so the property test P2 cannot reach most of these false positives.
