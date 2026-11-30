@@ -1,0 +1,77 @@
+# Kiro CLI session log: Vibe session: video footage recorder (headless dashboard + terminal recordings)
+# kiro-cli 2.37.1, logged in with Google; 30 Nov 2026 09:13 IST
+# Mode: VIBE session (V3 engine, agent hexproof-builder; dogfood wards enabled; try1 interrupted, resumed same session with a clean env)
+# Command: kiro-cli chat --v3 --agent hexproof-builder --no-interactive --trust-all-tools --trust-workspace "<prompt>"
+# Transcript = Kiro's streamed output; tool-status noise and [INFO] lines removed; scrubbed for emails, home paths and tokens.
+
+===== PROMPT =====
+Hexproof repo. VIBE session (no spec): video footage tooling for the Best Demo video. Read .kiro/steering/*.md, package.json, bin/demo.ts, bin/forge-demo.ts, bin/pbt-planted-gap.ts and the dashboard smoke script first.
+Build `npm run video:assets` (scripts/record-video-assets.mjs or .ts, using the existing puppeteer-core/playwright-core setup with /usr/bin/google-chrome and the system ffmpeg at /usr/bin/ffmpeg; no downloads) that writes to docs/video-assets/:
+ 1. story-autoplay.mp4 (1920x1080, 30 fps): the dashboard story view with ?autoplay=1 from step 1 to the HEXPROOF BLOCKED stamp, held 3 s at the end. Capture frames via screenshots or CDP screencast and encode with ffmpeg (H.264, yuv420p).
+ 2. dashboard-tour.mp4: summary header -> attack grid -> one A6 hidden-Unicode card -> timeline -> planted-gap panel, smooth scroll.
+ 3. terminal-forge-demo.mp4 and terminal-planted-gap.mp4: run `npm run forge:demo` and `npm run pbt:planted-gap`, capture their real ANSI output, render it in a terminal-styled HTML page (dark, monospace, ANSI colours converted) that "types out" line by line at a readable pace, and record it. Also save the raw transcripts as .txt and a final-frame .png for each.
+ 4. stills: 1920x1080 PNGs of each story step (story-1..5), the summary, and the BLOCKED stamp close-up (2x device scale).
+ 5. docs/video-assets/README.md listing every file, its duration, and which video-script shot it serves.
+Keep generated media out of git if any file exceeds 20 MB (add those to .gitignore and say so); commit-sized assets (<20 MB) may stay. Run it and verify the files exist with ffprobe durations. Then run npm test, typecheck, lint and build. No git commit/push; never read or print .env*, ~/.kiro, ~/.aws or secrets. End with a short summary.
+
+===== OUTPUT (s10.try1.raw.log) =====
+[ERROR] (node:689614) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Write File
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] status: Failed: Run Command
+[tool] Run Command
+
+===== OUTPUT (s10.try2.raw.log) =====
+[ERROR] (node:698885) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[tool] Run Command
+The interrupted run left a mix of old and new files, so I'll rerun the script in the background and wait for it to finish.
+[tool] Run Command
+[tool] Run Command
+Lint fails on browser globals in my script, and a stray spinner glyph is still in the transcript. I'll fix both.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Lint is clean and the transcript no longer ends with a spinner glyph. Next I'll run the full gate.
+[tool] Run Command
+[tool] status: Failed: Run Command
+`npm run video:assets` now works, and all the footage is in `docs/video-assets/`. `npm test` (974 tests), `typecheck`, `lint` and `build` all pass. I haven't watched the videos, only probed them with ffprobe.
+
+I ran it with `HEXPROOF_CHROME_NO_SANDBOX=1`, because Chrome needed that flag in this container. It needs `npm run demo:ci` first so that `dashboard/dist` exists.
+
+I didn't commit or push anything. I couldn't check `git status`, because git failed with a `GIT_CONFIG_KEY_0` config error.
+
+**ffprobe check (all 1920x1080, 30 fps, H.264 yuv420p):**
+
+| File | Duration |
+| --- | --- |
+| `story-autoplay.mp4` | 21.3 s |
+| `dashboard-tour.mp4` | 31.1 s |
+| `terminal-forge-demo.mp4` | 19.7 s |
+| `terminal-planted-gap.mp4` | 11.7 s |
+
+- **Story autoplay:** it restarts the story at step 1 and runs to the `HEXPROOF BLOCKED [HXP-A4-001]` stamp, then holds 3 s.
+- **Dashboard tour:** it scrolls smoothly from the summary header to the attack grid, an A6 card, the timeline and the planted-gap panel.
+- **Terminal videos:** the real commands run in a pseudo-terminal, so the ANSI colours are the programs' own. The commands are typed out, then the output appears line by line.
+- **Terminal extras:** each terminal also has a `.txt` transcript (colour codes stripped) and a final-frame `.png`.
+- **Stills:** `story-1` to `story-5`, `summary.png` and `blocked-stamp-closeup.png` (2x scale) are all there.
+- **README:** `README.md` lists every file with its duration, format, size and the video-script shot it serves. The shot labels are my own, since there was no script to match.
+
+**Size and git:** the folder totals about 11 MB and no file is over 20 MB, so I didn't change `.gitignore`.
+
+**Other changes:**
+- Added the `video:assets` script to `package.json`.
+- Added `scripts/record-video-assets.mjs` to the browser-globals override in `eslint.config.js`, plus `requestAnimationFrame` and `performance`.
+- Put an `eslint-disable no-control-regex` comment at the top of the new script, because it matches ANSI escapes on purpose.
+- The script strips npm's trailing spinner glyph from the transcripts.
+
+The dashboard footage reflects the data in `dashboard/dist`, so it matches whatever the last `npm run demo:ci` produced. Rerunning `npm run video:assets` overwrites everything in the folder.

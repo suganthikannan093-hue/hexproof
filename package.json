@@ -26,6 +26,7 @@
     "dashboard:smoke": "node scripts/dashboard-smoke.mjs",
     "smoke": "npm run dashboard:smoke",
     "demo:ci": "node scripts/run-ts.mjs bin/demo.ts --no-serve",
+    "video:assets": "node scripts/record-video-assets.mjs",
     "package:power": "node scripts/package-power.mjs"
   },
   "devDependencies": {

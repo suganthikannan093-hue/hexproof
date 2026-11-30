@@ -11,7 +11,7 @@ export default tseslint.config(
   },
   {
     // page.evaluate callbacks run in the browser
-    files: ['scripts/dashboard-smoke.mjs'],
-    languageOptions: { globals: { document: 'readonly', window: 'readonly', location: 'readonly', URL: 'readonly' } },
+    files: ['scripts/dashboard-smoke.mjs', 'scripts/record-video-assets.mjs'],
+    languageOptions: { globals: { document: 'readonly', window: 'readonly', location: 'readonly', URL: 'readonly', requestAnimationFrame: 'readonly', performance: 'readonly' } },
   },
 );
